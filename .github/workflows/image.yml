@@ -155,7 +155,17 @@ jobs:
             mkdir -p "$work/l$i"
             tar -xf "$l" -C "$work/l$i" --no-same-owner --no-same-permissions --exclude='dev/*'
             chmod -R u+rwX "$work/l$i"
-            hits=$(grep -rsalE "${secrets[@]}" "$work/l$i" || true)
+            # ELF binaries are skipped in the content scan: they come from Debian packages and Valve's steamcmd, and
+            # contain string constants that match the patterns (a PEM header in steamcmd's OpenSSL code, "AKIA…" in
+            # libunistring's Unicode name table). Our own code is Python; text files and the file names are still checked.
+            hits=$(python3 -c 'import os, sys
+          for d, _, fs in os.walk(sys.argv[1]):
+              for f in fs:
+                  p = os.path.join(d, f)
+                  if os.path.isfile(p) and not os.path.islink(p):
+                      with open(p, "rb") as fh:
+                          if fh.read(4) != b"\x7fELF":
+                              sys.stdout.write(p + "\0")' "$work/l$i" | xargs -0 -r grep -salE "${secrets[@]}" || true)
             if [ -n "$hits" ]; then
               echo "$hits"
               echo "::error::something that looks like a secret in layer $i" >&2
