@@ -1,0 +1,39 @@
+# Changelog
+
+## 0.2.2 — 2026-12-28
+
+- New metrics for the Grafana dashboard: poll duration, events for 24 h and 7 days by kind and by game (computed from the database, so they survive restarts), time of the last and next digest, coverage (`games_notify_tracked`).
+- Dashboard generator `deploy/games-dashboard.py`.
+- `Metrics.clear()`: recomputed metrics no longer keep vanished labels.
+
+## 0.2.1 — 2026-12-28
+
+- `send-test` command: a test digest with every notification kind of the role, marked as a test.
+- Tests close their SQLite databases (no `ResourceWarning`).
+
+## 0.2.0 — 2026-12-28
+
+- First release of `games-notify`: one image with two roles, `steam` and `twitch`, each running in its own container.
+- Shared core:
+  - SQLite state and event queue;
+  - hourly digest, split into parts at game boundaries;
+  - delivery through an HTTP alert gateway (`POST /v1/send`);
+  - Prometheus metrics and `/healthz`;
+  - configurable display time zone (`DISPLAY_UTC_OFFSET`).
+- **steam role** (from the `steamdb-updates-notify` 0.1.1 prototype):
+  - default store region `am` (CIS, prices in USD);
+  - `news_seen` replaced by a shared `seen` table, cleaned up by the time the record was seen.
+- **twitch role** (new):
+  - Twitch Android app GQL client: `ViewerDropsDashboard` and `DropCampaignDetails`;
+  - events "new campaign", "started", "ending soon";
+  - filter by configured games;
+  - urgent alerts: expired token, changed query hash, browser verification required.
+- Unit tests without network access.
+
+## steamdb-updates-notify 0.1.0–0.1.1 — 2026-12-28 (prototype)
+
+- 0.1.0: initial steam role.
+- 0.1.1:
+  - fixed: news posts older than 30 days came back as "new" after cleanup;
+  - HTML entities such as `&#x27;` are decoded in titles;
+  - games not sold in the configured store region are logged.
