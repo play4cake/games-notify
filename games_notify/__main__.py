@@ -18,7 +18,7 @@ import urllib.request
 from . import __version__
 from .common import metrics as m
 from .common import visord
-from .common.base import ConfigError
+from .common.base import ConfigError, Interrupted
 from .common.store import Store
 
 ROLES = ("steam", "twitch")
@@ -54,6 +54,9 @@ def poll(role, cfg, st, metrics, log, name, fn):
     t0 = time.monotonic()
     try:
         n = fn(cfg, st)
+    except Interrupted as e:  # the container is stopping in the middle of a poll - not a source error
+        log.info("%s", e)
+        return
     except Exception as e:  # noqa: BLE001 - a failing source must not break the main loop
         metrics.inc("games_notify_poll_total", {"source": name, "result": "error"})
         if not role.handle_error(cfg, st, name, e, metrics, log):
@@ -82,8 +85,15 @@ def run(role, cfg, once=False):
     log.info("v%s, role %s: %s%s", __version__, cfg.ROLE, role.describe(cfg), ", DRY_RUN" if cfg.dry_run else "")
 
     stop = {"flag": False}
-    signal.signal(signal.SIGTERM, lambda *_: stop.update(flag=True))
-    signal.signal(signal.SIGINT, lambda *_: stop.update(flag=True))
+    on_stop = getattr(role, "on_stop", None)  # steam: interrupt a running steamcmd
+
+    def _stop(*_):
+        stop["flag"] = True
+        if on_stop:
+            on_stop()
+
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
 
     plan = role.pollers(cfg)
     due = {name: 0.0 for name, _, _ in plan}

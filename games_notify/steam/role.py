@@ -3,6 +3,7 @@
 from .config import SteamConfig as Config  # noqa: F401
 from .render import build_blocks, header  # noqa: F401
 from .sources import POLLERS
+from .sources import stop_steamcmd as on_stop  # noqa: F401 - SIGTERM also reaches a running steamcmd
 
 
 def pollers(cfg):

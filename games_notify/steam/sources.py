@@ -15,11 +15,14 @@ import logging
 import os
 import re
 import shutil
+import signal
 import subprocess
+import threading
 import time
 import urllib.parse
 
 from ..common import http
+from ..common.base import Interrupted
 from . import vdf
 
 log = logging.getLogger("steam")
@@ -41,11 +44,65 @@ def store_link(appid):
 
 # ---------- BUILDS ----------
 
+SEED_DIR = "/opt/steamcmd"
+STOP_GRACE = 5  # seconds between SIGTERM and SIGKILL for steamcmd when the container stops
+
+# `podman stop` / `docker stop` send SIGTERM to PID 1 (python) only. A running steamcmd (1-3 min every 15 min)
+# never got the signal, python kept waiting for it, and the container was SIGKILLed after the stop timeout -
+# in the middle of steamcmd's work, sometimes in the middle of its self-update in /data/steamcmd.
+# Now steamcmd runs in its own process group (steamcmd.sh is a bash wrapper, the real binary is its child) and
+# stop_steamcmd() sends SIGTERM to the whole group, then SIGKILL after STOP_GRACE seconds. The poll then ends
+# with Interrupted instead of a source error.
+_proc = {"p": None, "stopping": False}
+
+
+def stop_steamcmd(grace=STOP_GRACE):
+    """Called from the SIGTERM/SIGINT handler. Does not block: SIGKILL after `grace` s runs in a thread."""
+    _proc["stopping"] = True
+    p = _proc["p"]
+    if p is None or p.poll() is not None:
+        return
+    log.info("BUILDS: stopping - SIGTERM to steamcmd (pid %d)", p.pid)
+    _signal_group(p, signal.SIGTERM)
+
+    def _killer():
+        try:
+            p.wait(grace)
+        except subprocess.TimeoutExpired:
+            log.warning("BUILDS: steamcmd did not exit in %d s - SIGKILL", grace)
+            _signal_group(p, signal.SIGKILL)
+
+    threading.Thread(target=_killer, daemon=True).start()
+
+
+def _signal_group(p, sig):
+    try:
+        os.killpg(p.pid, sig)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _steamcmd_ok(path):
+    # A complete install: the script and the 32-bit binary exist and are not empty. A SIGKILL in the middle of
+    # a self-update could leave it broken - then the seed from the image is copied again and steamcmd
+    # updates itself from there.
+    d = os.path.dirname(path)
+    return all(os.path.isfile(f) and os.path.getsize(f) > 0 for f in (path, os.path.join(d, "linux32", "steamcmd")))
+
+
+def _ensure_steamcmd(cfg):
+    if _steamcmd_ok(cfg.steamcmd):
+        return
+    if os.path.exists(cfg.steamcmd):
+        log.warning("BUILDS: steamcmd install in %s is incomplete - copying it again from the image",
+                    os.path.dirname(cfg.steamcmd))
+    os.makedirs(os.path.dirname(cfg.steamcmd), exist_ok=True)
+    shutil.copytree(SEED_DIR, os.path.dirname(cfg.steamcmd), dirs_exist_ok=True, symlinks=True)
+
+
 def _run_steamcmd(cfg, appids):
     # steamcmd updates itself next to its script, so it lives in /data (copied from the image on first run).
-    if not os.path.exists(cfg.steamcmd):
-        os.makedirs(os.path.dirname(cfg.steamcmd), exist_ok=True)
-        shutil.copytree("/opt/steamcmd", os.path.dirname(cfg.steamcmd), dirs_exist_ok=True, symlinks=True)
+    _ensure_steamcmd(cfg)
     # Known steamcmd issue: app_info_print returns a stale cache. Remove appinfo.vdf before every run.
     home = os.environ.get("HOME", cfg.data_dir)
     for cache in (os.path.join(home, "Steam/appcache/appinfo.vdf"),
@@ -57,8 +114,24 @@ def _run_steamcmd(cfg, appids):
     for a in appids:
         cmd += ["+app_info_print", str(a)]
     cmd.append("+quit")
-    res = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=cfg.steamcmd_timeout)
-    return res.stdout
+    if _proc["stopping"]:
+        raise Interrupted("BUILDS: stopping before steamcmd started")
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                         start_new_session=True)
+    _proc["p"] = p
+    if _proc["stopping"]:  # the signal arrived between Popen and the line above
+        stop_steamcmd()
+    try:
+        out, _ = p.communicate(timeout=cfg.steamcmd_timeout)
+    except subprocess.TimeoutExpired:
+        _signal_group(p, signal.SIGKILL)
+        p.communicate()
+        raise
+    finally:
+        _proc["p"] = None
+    if _proc["stopping"]:
+        raise Interrupted("BUILDS: steamcmd interrupted by stop (exit code %s)" % p.returncode)
+    return out
 
 
 def poll_builds(cfg, st):

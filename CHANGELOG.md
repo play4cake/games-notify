@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 — 2026-12-28
+
+- steam: stopping the container no longer kills steamcmd with SIGKILL. steamcmd runs in its own process group; on SIGTERM/SIGINT the group gets SIGTERM, then SIGKILL after 5 s. An interrupted poll is not counted as a source error. Before, the container runtime waited for the stop timeout and killed the container in the middle of a steamcmd run.
+- steam: an incomplete steamcmd install in `/data/steamcmd` (missing or empty `steamcmd.sh` / `linux32/steamcmd`) is copied again from the image.
+
 ## 0.2.2 — 2026-12-28
 
 - New metrics for the Grafana dashboard: poll duration, events for 24 h and 7 days by kind and by game (computed from the database, so they survive restarts), time of the last and next digest, coverage (`games_notify_tracked`).
