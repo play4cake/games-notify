@@ -1,5 +1,16 @@
 <p align="center"><img src="docs/banner.png" alt="games-notify" width="100%"></p>
 
+<p align="center">
+  <a href="https://github.com/play4cake/games-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/games-notify?style=for-the-badge&amp;label=release&amp;color=7c5cff&amp;labelColor=231b4a" alt="Latest release"></a>
+  <a href="https://github.com/play4cake/games-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/games-notify/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI&amp;labelColor=231b4a" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/games-notify?style=for-the-badge&amp;color=ffb84d&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/python.svg" alt="Python 3.13, no dependencies">
+  <img src="docs/badges/container.svg" alt="Container: podman or docker">
+  <img src="docs/badges/ghcr.svg" alt="Prebuilt image on ghcr.io with build provenance attestation">
+  <img src="docs/badges/telegram.svg" alt="Telegram: hourly digest">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus metrics and a Grafana dashboard">
+</p>
+
 # games-notify
 
 🇬🇧 [English](#en) · 🇷🇺 [Русский](#ru)
@@ -39,6 +50,8 @@ One image, two roles; run each role in its own container.
 |---|---|---|---|
 | `steam` | `steamdb-updates-notify` | 9893 | builds, patch notes, announcements, new DLC, discounts and prices |
 | `twitch` | `twitch-drops-notify` | 9894 | new Twitch Drops campaigns, campaign start, "ending soon" |
+
+<p align="center"><img src="docs/chat-hour.png" alt="A typical hour in the Telegram chat: the Steam digest and the Twitch Drops digest arrive at the top of the hour, one message per role" width="600"><br><sub>A typical hour in the chat: one digest per role (messages are in Russian)</sub></p>
 
 <a id="en-steam"></a>
 
@@ -86,6 +99,8 @@ Why the Android app client:
 - Twitch changed the query hash (update `TWITCH_HASH_*` from TwitchDropsMiner's `constants.py`);
 - Twitch started requiring browser verification.
 
+<p align="center"><img src="docs/chat-twitch-alert.png" alt="An urgent Twitch alert in Telegram: the token is no longer accepted; the three alert codes auth, hash and integrity" width="600"><br><sub>An urgent alert: sent at once, with sound (message in Russian)</sub></p>
+
 **Fallback** if Twitch closes this client too: a headless browser (Chromium) in the container. It would make the image ~500 MB larger; not implemented.
 
 <a id="en-twitch-token"></a>
@@ -105,11 +120,15 @@ The token must be issued to the same client ID as `TWITCH_CLIENT_ID` (by default
 
 ### Behaviour
 
+<p align="center"><img src="docs/architecture.png" alt="Life of an event: poll a source, compare with the SQLite snapshot, queue the event, hourly digest, alert gateway, Telegram; urgent Twitch alerts bypass the digest; metrics, healthcheck, Prometheus and Grafana below" width="100%"><br><sub>Life of an event, from a poll to a Telegram message, and what is monitored</sub></p>
+
 - The first run records the current state (baseline) and sends no news or price events. The twitch role with `TWITCH_ANNOUNCE_EXISTING=1` sends already running campaigns once.
 - The digest is sent at the top of the hour. A digest longer than 3800 characters is split into parts `(1/2)`, `(2/2)` at game boundaries.
 - If the gateway is unavailable, the digest waits for the next hour. If the gateway rejects a part (HTTP 400/413), it is dropped and the error goes to the log and the metrics.
 - Timestamps in messages use `DISPLAY_UTC_OFFSET` (default GMT+4).
 - State lives in SQLite at `/data/state.sqlite3`; sent events and seen news are kept for 30 days.
+
+<p align="center"><img src="docs/terminal-logs.png" alt="Container logs of both roles: start line, new events, a failed poll retried later, an unavailable gateway, an urgent Twitch alert" width="100%"><br><sub>What the container logs look like (example)</sub></p>
 
 <a id="en-config"></a>
 
@@ -218,6 +237,8 @@ podman run -d --name games-notify-twitch \
 
 Quick test without a gateway: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.2 steam send-test`.
 
+<p align="center"><img src="docs/terminal-demo.svg" alt="Terminal: check-config, send-test with DRY_RUN=1 printing the digest to the log, container health and metrics" width="100%"><br><sub>check-config, send-test with <code>DRY_RUN=1</code>, health and metrics (animated; <a href="docs/terminal-demo.png">static image</a>)</sub></p>
+
 <a id="en-gateway"></a>
 
 ### Alert gateway contract
@@ -281,6 +302,8 @@ scrape_configs:
 
 <p align="center"><img src="docs/dashboard.png" alt="Grafana dashboard games-notify · Steam &amp; Twitch" width="100%"><br><sub>Illustration with example data</sub></p>
 
+<p align="center"><img src="docs/dashboard-sources.png" alt="Close-up of the Sources table: time since the last successful poll, poll duration, successful and failed polls per source, thresholds and default poll intervals" width="100%"><br><sub>Close-up of the "Sources" table: is every source still polling?</sub></p>
+
 ```bash
 python3 deploy/games-dashboard.py --print > games-notify.json        # just the JSON (import it manually)
 GRAFANA_TOKEN=... python3 deploy/games-dashboard.py \
@@ -300,6 +323,8 @@ Options: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (instead of `$GRAFANA_
   - `check-config` — validate settings;
   - `send-test` — a test digest with every notification kind, marked as a test.
 - `python -m games_notify healthcheck` — container healthcheck.
+
+<p align="center"><img src="docs/chat-send-test.png" alt="The send-test digest of the steam role in Telegram: every notification kind for one game, marked as a test" width="600"><br><sub><code>steam send-test</code>: every notification kind in one message (in Russian)</sub></p>
 
 <a id="en-tests"></a>
 
@@ -355,6 +380,8 @@ Unit tests need no network access; they also run during the image build.
 | `steam` | `steamdb-updates-notify` | 9893 | билды, патчноуты, анонсы, новые DLC, скидки и цены |
 | `twitch` | `twitch-drops-notify` | 9894 | новые кампании Twitch Drops, старт, «заканчивается» |
 
+<p align="center"><img src="docs/chat-hour.png" alt="Обычный час в чате Telegram: в начале часа приходят сводка Steam и сводка Twitch Drops, по одному сообщению на роль" width="600"><br><sub>Обычный час в чате: по одной сводке на роль</sub></p>
+
 <a id="ru-steam"></a>
 
 ### Роль steam
@@ -401,6 +428,8 @@ Unit tests need no network access; they also run during the image build.
 - Twitch сменил хэш запроса (обновить `TWITCH_HASH_*` из `constants.py` TwitchDropsMiner);
 - Twitch стал требовать проверку браузера.
 
+<p align="center"><img src="docs/chat-twitch-alert.png" alt="Срочный алерт Twitch в Telegram: токен больше не принимается; три кода алертов auth, hash и integrity" width="600"><br><sub>Срочный алерт: уходит сразу, со звуком</sub></p>
+
 **Запасной вариант**, если Twitch закроет и этот клиент: браузер без окна (Chromium) в контейнере. Образ станет тяжелее примерно на 500 МБ; не реализовано.
 
 <a id="ru-twitch-token"></a>
@@ -420,11 +449,15 @@ Unit tests need no network access; they also run during the image build.
 
 ### Поведение
 
+<p align="center"><img src="docs/architecture.png" alt="Жизнь события: опрос источника, сравнение со снимком в SQLite, очередь, ежечасная сводка, шлюз алертов, Telegram; срочные алерты Twitch идут мимо сводки; ниже — метрики, healthcheck, Prometheus и Grafana" width="100%"><br><sub>Жизнь события — от опроса до сообщения в Telegram — и что мониторится</sub></p>
+
 - Первый запуск запоминает текущее состояние (базовая линия) и не шлёт новостей и цен. Роль twitch при `TWITCH_ANNOUNCE_EXISTING=1` один раз присылает уже идущие кампании.
 - Сводка уходит в начале часа. Длиннее 3800 символов — части `(1/2)`, `(2/2)` по границам игр.
 - Если шлюз недоступен, сводка ждёт следующего часа. Если шлюз отверг часть (HTTP 400/413), она выбрасывается, ошибка пишется в лог и в метрику.
 - Время в сообщениях — по `DISPLAY_UTC_OFFSET` (по умолчанию GMT+4).
 - Состояние — SQLite в `/data/state.sqlite3`; отправленные события и просмотренные новости хранятся 30 дней.
+
+<p align="center"><img src="docs/terminal-logs.png" alt="Логи контейнеров обеих ролей: строка запуска, новые события, сбой опроса с повтором, недоступный шлюз, срочный алерт Twitch" width="100%"><br><sub>Как выглядят логи контейнеров (пример; логи на английском)</sub></p>
 
 <a id="ru-config"></a>
 
@@ -533,6 +566,8 @@ podman run -d --name games-notify-twitch \
 
 Быстрая проверка без шлюза: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.2 steam send-test`.
 
+<p align="center"><img src="docs/terminal-demo.svg" alt="Терминал: check-config, send-test с DRY_RUN=1 (сводка печатается в лог), состояние контейнеров и метрики" width="100%"><br><sub>check-config, send-test с <code>DRY_RUN=1</code>, здоровье и метрики (анимация; <a href="docs/terminal-demo.png">статичная картинка</a>)</sub></p>
+
 <a id="ru-gateway"></a>
 
 ### Контракт шлюза алертов
@@ -588,6 +623,8 @@ Content-Type: application/json
 
 <p align="center"><img src="docs/dashboard.png" alt="Дашборд Grafana games-notify · Steam &amp; Twitch" width="100%"><br><sub>Иллюстрация с примерными данными</sub></p>
 
+<p align="center"><img src="docs/dashboard-sources.png" alt="Крупно таблица «Sources»: сколько прошло с последнего удачного опроса, длительность опроса, удачные и неудачные опросы по источникам, пороги и периоды опроса по умолчанию" width="100%"><br><sub>Крупно таблица «Sources»: все ли источники опрашиваются</sub></p>
+
 ```bash
 python3 deploy/games-dashboard.py --print > games-notify.json        # только JSON (импортировать вручную)
 GRAFANA_TOKEN=... python3 deploy/games-dashboard.py \
@@ -607,6 +644,8 @@ GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check            # про�
   - `check-config` — проверить настройки;
   - `send-test` — тестовая сводка со всеми видами уведомлений, с пометкой ТЕСТ.
 - `python -m games_notify healthcheck` — healthcheck контейнера.
+
+<p align="center"><img src="docs/chat-send-test.png" alt="Тестовая сводка send-test роли steam в Telegram: все виды уведомлений по одной игре, с пометкой ТЕСТ" width="600"><br><sub><code>steam send-test</code>: все виды уведомлений в одном сообщении</sub></p>
 
 <a id="ru-tests"></a>
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- README images: banner, how it works, example Steam and Twitch digests, an illustration of the Grafana dashboard (`docs/*.svg`, rendered by `tools/render-images.sh`).
+- README images: banner, how it works, example Steam and Twitch digests, an illustration of the Grafana dashboard (`docs/*.svg`, rendered by `tools/render-images.sh`). More visuals: a detailed architecture diagram, chat examples (a typical hour, `send-test`, an urgent Twitch alert), an animated terminal demo, container logs, a close-up of the "Sources" table and a row of badges (`docs/badges/`).
 
 ## 0.2.4 — 2026-12-28
 

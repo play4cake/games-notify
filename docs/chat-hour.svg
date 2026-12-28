@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="816" viewBox="0 0 760 816">
+  <!-- A typical hour in the chat: the steam and twitch digests arrive at :00, one message per role.
+       Text and format as in steam/render.py and twitch/role.py (Russian, like the real messages); data is an example. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#18133a"/><stop offset="1" stop-color="#211a48"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <linearGradient id="steam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#66c0f4"/><stop offset="1" stop-color="#4a8fe0"/>
+    </linearGradient>
+    <linearGradient id="twitch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#9146ff"/>
+    </linearGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="18" r="1.1" fill="#b9a8ff"/>
+    </pattern>
+    <filter id="sh" x="-6%" y="-6%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#05030f" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="760" height="816" rx="16" fill="url(#bg)"/>
+  <rect width="760" height="816" rx="16" fill="url(#dots)" opacity="0.10"/>
+
+  <!-- chat header -->
+  <path d="M0 16 A16 16 0 0 1 16 0 H744 A16 16 0 0 1 760 16 V68 H0 Z" fill="#1b1538"/>
+  <rect y="68" width="760" height="1" fill="#352b6b"/>
+  <circle cx="46" cy="34" r="22" fill="url(#pad)"/>
+  <text x="46" y="42" text-anchor="middle" font-family="Noto Color Emoji, sans-serif" font-size="20">🎮</text>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+    <text x="80" y="30" font-size="18" font-weight="bold" fill="#ffffff">Game alerts</text>
+    <text x="80" y="51" font-size="13" fill="#a99be0">bot · messages through the alert gateway</text>
+    <rect x="606" y="21" width="130" height="26" rx="13" fill="#231b4a" stroke="#3a2f72"/>
+    <text x="671" y="39" text-anchor="middle" font-size="13" fill="#c9bfff">2 new digests</text>
+
+    <rect x="300" y="84" width="160" height="24" rx="12" fill="#231b4a" opacity="0.9"/>
+    <text x="380" y="101" text-anchor="middle" font-size="13" fill="#c9bfff">Monday, 5 January</text>
+  </g>
+
+  <!-- message 1: steam digest -->
+  <g filter="url(#sh)">
+    <rect x="66" y="124" width="670" height="358" rx="16" fill="#231b4a"/>
+    <rect x="66" y="466" width="16" height="16" fill="#231b4a"/>
+    <path d="M70 462 V482 H52 Q64 476 70 462 Z" fill="#231b4a"/>
+  </g>
+  <rect x="66" y="124" width="670" height="4" rx="2" fill="url(#steam)"/>
+  <circle cx="34" cy="466" r="16" fill="url(#steam)"/>
+  <text x="34" y="472" text-anchor="middle" font-family="Noto Color Emoji, sans-serif" font-size="15">🎮</text>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#f1eeff" xml:space="preserve">
+    <text x="86" y="158"><tspan font-family="Noto Color Emoji, sans-serif">🎮</tspan> <tspan font-weight="bold" fill="#ffffff">Steam: изменения за час</tspan> · 05.01 14:00 GMT+4</text>
+
+    <text x="86" y="198"><tspan font-weight="bold" fill="#ffffff">Baldur's Gate 3</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">магазин</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">SteamDB</tspan></text>
+    <text x="86" y="224"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> новое DLC: Soundtrack (выйдет 12 фев. 2026 г., $9.99)</text>
+    <text x="86" y="250"><tspan font-family="Noto Color Emoji, sans-serif">⌛</tspan> скидка закончилась, цена $59.99</text>
+
+    <text x="86" y="290"><tspan font-weight="bold" fill="#ffffff">Dota 2</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">магазин</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">SteamDB</tspan></text>
+    <text x="86" y="316"><tspan font-family="Noto Color Emoji, sans-serif">🔧</tspan> ветка public: билд 21004377 → 21019822</text>
+    <text x="86" y="342"><tspan font-family="Noto Color Emoji, sans-serif">📝</tspan> <tspan fill="#7cc4ff" text-decoration="underline">Gameplay Patch 7.40b</tspan></text>
+    <text x="86" y="368"><tspan font-family="Noto Color Emoji, sans-serif">📰</tspan> <tspan fill="#7cc4ff" text-decoration="underline">The Winter Treasure Is Here</tspan></text>
+
+    <text x="86" y="408"><tspan font-weight="bold" fill="#ffffff">Valheim</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">магазин</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">SteamDB</tspan></text>
+    <text x="86" y="434"><tspan font-family="Noto Color Emoji, sans-serif">💲</tspan> цена изменилась: $19.99 → $24.99</text>
+  </g>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+    <text x="86" y="468" font-size="14" font-style="italic" fill="#a99be0">steamdb-updates-notify · vps-1</text>
+    <text x="716" y="468" text-anchor="end" font-size="12" fill="#8f82c8">14:00</text>
+  </g>
+
+  <!-- message 2: twitch digest -->
+  <g filter="url(#sh)">
+    <rect x="66" y="500" width="670" height="292" rx="16" fill="#231b4a"/>
+    <rect x="66" y="776" width="16" height="16" fill="#231b4a"/>
+    <path d="M70 772 V792 H52 Q64 786 70 772 Z" fill="#231b4a"/>
+  </g>
+  <rect x="66" y="500" width="670" height="4" rx="2" fill="url(#twitch)"/>
+  <circle cx="34" cy="776" r="16" fill="url(#twitch)"/>
+  <text x="34" y="782" text-anchor="middle" font-family="Noto Color Emoji, sans-serif" font-size="15">🎁</text>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#f1eeff" xml:space="preserve">
+    <text x="86" y="534"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> <tspan font-weight="bold" fill="#ffffff">Twitch Drops: изменения за час</tspan> · 05.01 14:00 GMT+4</text>
+
+    <text x="86" y="574"><tspan font-weight="bold" fill="#ffffff">Dota 2</tspan></text>
+    <text x="86" y="600"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> <tspan font-weight="bold" fill="#ffffff">Frostivus Drops</tspan> — анонс, ср 07.01 21:00 – ср 21.01 21:00</text>
+    <text x="102" y="626">награды: Courier (1 ч); Ward (2 ч); Taunt (3 ч); Emote (4 ч);</text>
+    <text x="86" y="652">Effigy (6 ч); Banner (8 ч) и ещё 2 · <tspan fill="#7cc4ff" text-decoration="underline">кампания</tspan></text>
+
+    <text x="86" y="692"><tspan font-weight="bold" fill="#ffffff">Valheim</tspan></text>
+    <text x="86" y="718"><tspan font-family="Noto Color Emoji, sans-serif">▶️</tspan> стартовала: <tspan font-weight="bold" fill="#ffffff">Valheim Drops #4</tspan> (до пн 19.01 21:00) · <tspan fill="#7cc4ff" text-decoration="underline">кампания</tspan></text>
+    <text x="86" y="744"><tspan font-family="Noto Color Emoji, sans-serif">⏳</tspan> заканчивается вт 06.01 10:00: <tspan font-weight="bold" fill="#ffffff">Valheim Drops #3</tspan> · <tspan fill="#7cc4ff" text-decoration="underline">кампания</tspan></text>
+  </g>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+    <text x="86" y="778" font-size="14" font-style="italic" fill="#a99be0">twitch-drops-notify · vps-1</text>
+    <text x="716" y="778" text-anchor="end" font-size="12" fill="#8f82c8">14:00</text>
+  </g>
+</svg>

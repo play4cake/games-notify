@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780">
+  <!-- Detailed architecture: the life of an event (poll -> snapshot -> queue -> hourly digest -> gateway -> Telegram),
+       urgent twitch alerts that bypass the digest, and monitoring (/metrics, /healthz, Prometheus, Grafana).
+       Intervals and limits are the code defaults. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#231c4c"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#231b4a"/><stop offset="1" stop-color="#1b1538"/>
+    </linearGradient>
+    <linearGradient id="warncard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33213a"/><stop offset="1" stop-color="#241a38"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd75e"/><stop offset="1" stop-color="#ff6a3d"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="1.2" fill="#b9a8ff"/>
+    </pattern>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#9d8fe6"/>
+    </marker>
+    <marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/>
+    </marker>
+    <filter id="sh" x="-8%" y="-10%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#05030f" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="780" rx="16" fill="url(#bg)"/>
+  <rect width="1280" height="780" rx="16" fill="url(#dots)" opacity="0.12"/>
+
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+    <text x="30" y="34" font-size="12" letter-spacing="1" fill="#8f82c8">ARCHITECTURE · LIFE OF AN EVENT</text>
+    <text x="30" y="64" font-size="22" font-weight="bold" fill="#ffffff">From a change on Steam or Twitch to one message in Telegram</text>
+
+    <!-- ============ 1. sources ============ -->
+    <circle cx="42" cy="99" r="12" fill="url(#pad)"/>
+    <text x="42" y="104" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">1</text>
+    <text x="62" y="105" font-size="15" font-weight="bold" fill="#ffffff">Poll the sources</text>
+
+    <rect x="30" y="120" width="4" height="248" rx="2" fill="#66c0f4"/>
+    <rect x="30" y="376" width="4" height="56" rx="2" fill="#b48cff"/>
+    <g filter="url(#sh)">
+      <rect x="40" y="120" width="220" height="56" rx="10" fill="url(#card)" stroke="#66c0f4" stroke-opacity="0.55" stroke-width="1.5"/>
+      <rect x="40" y="184" width="220" height="56" rx="10" fill="url(#card)" stroke="#66c0f4" stroke-opacity="0.55" stroke-width="1.5"/>
+      <rect x="40" y="248" width="220" height="56" rx="10" fill="url(#card)" stroke="#66c0f4" stroke-opacity="0.55" stroke-width="1.5"/>
+      <rect x="40" y="312" width="220" height="56" rx="10" fill="url(#card)" stroke="#66c0f4" stroke-opacity="0.55" stroke-width="1.5"/>
+      <rect x="40" y="376" width="220" height="56" rx="10" fill="url(#card)" stroke="#b48cff" stroke-opacity="0.7" stroke-width="1.5"/>
+    </g>
+    <g font-size="14">
+      <text x="52" y="144" font-family="Noto Color Emoji, sans-serif" font-size="15">🔧</text>
+      <text x="78" y="143" font-weight="bold" fill="#ffffff">Steam PICS</text>
+      <text x="78" y="164" font-size="12" fill="#b9addf">steamcmd · every 15 min</text>
+      <text x="52" y="208" font-family="Noto Color Emoji, sans-serif" font-size="15">📰</text>
+      <text x="78" y="207" font-weight="bold" fill="#ffffff">Steam News API</text>
+      <text x="78" y="228" font-size="12" fill="#b9addf">patch notes · every 15 min</text>
+      <text x="52" y="272" font-family="Noto Color Emoji, sans-serif" font-size="15">💲</text>
+      <text x="78" y="271" font-weight="bold" fill="#ffffff">Store prices</text>
+      <text x="78" y="292" font-size="12" fill="#b9addf">appdetails · every 1 h</text>
+      <text x="52" y="336" font-family="Noto Color Emoji, sans-serif" font-size="15">🧩</text>
+      <text x="78" y="335" font-weight="bold" fill="#ffffff">Store DLC</text>
+      <text x="78" y="356" font-size="12" fill="#b9addf">appdetails · every 1 h</text>
+      <text x="52" y="400" font-family="Noto Color Emoji, sans-serif" font-size="15">🎁</text>
+      <text x="78" y="399" font-weight="bold" fill="#ffffff">Twitch GQL</text>
+      <text x="78" y="420" font-size="12" fill="#b9addf">Drops · every 30 min</text>
+    </g>
+    <text transform="translate(24,244) rotate(-90)" text-anchor="middle" font-size="11" letter-spacing="1" fill="#66c0f4">steam role</text>
+    <text transform="translate(24,404) rotate(-90)" text-anchor="middle" font-size="11" letter-spacing="1" fill="#b48cff">twitch</text>
+
+    <!-- collector -> 2 -->
+    <g stroke="#9d8fe6" stroke-width="2" fill="none">
+      <path d="M260 148 H280 M260 212 H280 M260 276 H280 M260 340 H280 M260 404 H280 M280 148 V404"/>
+      <path d="M280 200 H296" marker-end="url(#ah)"/>
+    </g>
+
+    <!-- ============ 2. snapshot ============ -->
+    <g filter="url(#sh)">
+      <rect x="300" y="120" width="260" height="176" rx="12" fill="url(#card)" stroke="#7cc4ff" stroke-opacity="0.5" stroke-width="1.5"/>
+    </g>
+    <circle cx="322" cy="146" r="12" fill="url(#pad)"/>
+    <text x="322" y="151" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">2</text>
+    <text x="344" y="151" font-size="15" font-weight="bold" fill="#ffffff">Compare with snapshot</text>
+    <text x="316" y="180" font-size="13" fill="#d9d2ff">SQLite state: last buildid,</text>
+    <text x="316" y="198" font-size="13" fill="#d9d2ff">prices, DLC, news, campaigns</text>
+    <rect x="316" y="210" width="228" height="48" rx="8" fill="#120f26" stroke="#3a2f72"/>
+    <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="12">
+      <text x="328" y="230" fill="#ff8f9a">- public buildid 20871234</text>
+      <text x="328" y="249" fill="#7ff0b4">+ public buildid 20900000</text>
+    </g>
+    <text x="316" y="282" font-size="12" font-style="italic" fill="#a99be0">first run: baseline, nothing sent</text>
+    <path d="M430 296 V316" stroke="#9d8fe6" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+    <!-- ============ 3. queue ============ -->
+    <g filter="url(#sh)">
+      <rect x="300" y="320" width="260" height="124" rx="12" fill="url(#card)" stroke="#7cc4ff" stroke-opacity="0.5" stroke-width="1.5"/>
+    </g>
+    <circle cx="322" cy="346" r="12" fill="url(#pad)"/>
+    <text x="322" y="351" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">3</text>
+    <text x="344" y="351" font-size="15" font-weight="bold" fill="#ffffff">Queue the event</text>
+    <text x="316" y="378" font-size="13" fill="#d9d2ff">pending until the digest;</text>
+    <text x="316" y="396" font-size="13" fill="#d9d2ff">a dedup key never fires twice:</text>
+    <rect x="316" y="406" width="228" height="26" rx="6" fill="#120f26" stroke="#3a2f72"/>
+    <text x="328" y="424" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="11.5" fill="#ffd98a">build:892970:public:20900000</text>
+
+    <path d="M560 382 H580 V208 H596" stroke="#9d8fe6" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+    <!-- ============ 4. hourly digest ============ -->
+    <g filter="url(#sh)">
+      <rect x="600" y="120" width="260" height="176" rx="12" fill="url(#card)" stroke="#ffd75e" stroke-opacity="0.6" stroke-width="1.5"/>
+    </g>
+    <circle cx="622" cy="146" r="12" fill="url(#pad)"/>
+    <text x="622" y="151" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">4</text>
+    <text x="644" y="151" font-size="15" font-weight="bold" fill="#ffffff">Hourly digest at :00</text>
+    <text x="616" y="180" font-size="13" fill="#d9d2ff">grouped by game, games A→Z,</text>
+    <text x="616" y="198" font-size="13" fill="#d9d2ff">one message per role;</text>
+    <text x="616" y="216" font-size="13" fill="#d9d2ff">over 3800 chars → (1/2), (2/2)</text>
+    <!-- clock + tiny message preview -->
+    <circle cx="644" cy="256" r="22" fill="#120f26" stroke="#ffd75e" stroke-width="2"/>
+    <path d="M644 242 V256 H654" stroke="#ffd75e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <rect x="680" y="232" width="164" height="50" rx="8" fill="#2a2159"/>
+    <rect x="690" y="241" width="96" height="6" rx="3" fill="#ffffff" opacity="0.85"/>
+    <rect x="690" y="254" width="132" height="5" rx="2.5" fill="#7cc4ff" opacity="0.8"/>
+    <rect x="690" y="265" width="112" height="5" rx="2.5" fill="#b9addf" opacity="0.7"/>
+
+    <path d="M860 180 H896" stroke="#9d8fe6" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+    <!-- ============ urgent twitch alerts ============ -->
+    <g filter="url(#sh)">
+      <rect x="600" y="320" width="260" height="124" rx="12" fill="url(#warncard)" stroke="#ffb84d" stroke-opacity="0.75" stroke-width="1.5"/>
+    </g>
+    <text x="612" y="352" font-family="Noto Color Emoji, sans-serif" font-size="17">⚠️</text>
+    <text x="642" y="351" font-size="15" font-weight="bold" fill="#ffffff">Urgent twitch alerts</text>
+    <text x="616" y="378" font-size="13" fill="#ffd98a">auth · hash · integrity</text>
+    <text x="616" y="396" font-size="13" fill="#d9d2ff">sent at once, with sound,</text>
+    <text x="616" y="414" font-size="13" fill="#d9d2ff">at most once per 24 h</text>
+    <text x="616" y="432" font-size="12" font-style="italic" fill="#a99be0">level warn, bypasses the digest</text>
+
+    <path d="M150 432 V462 H730 V448" stroke="#ffb84d" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#ahw)"/>
+    <text x="300" y="478" font-size="12" fill="#ffb84d">token or Twitch API problem → straight to the gateway</text>
+    <path d="M860 382 H880 V262 H896" stroke="#ffb84d" stroke-width="2" fill="none" marker-end="url(#ahw)"/>
+
+    <!-- ============ 5. alert gateway ============ -->
+    <g filter="url(#sh)">
+      <rect x="900" y="120" width="350" height="180" rx="12" fill="url(#card)" stroke="#ffd75e" stroke-opacity="0.6" stroke-width="1.5"/>
+    </g>
+    <circle cx="922" cy="146" r="12" fill="url(#pad)"/>
+    <text x="922" y="151" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">5</text>
+    <text x="944" y="151" font-size="15" font-weight="bold" fill="#ffffff">Alert gateway</text>
+    <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="12" fill="#c9bfff">
+      <text x="916" y="176">POST {TV_URL}/v1/send</text>
+      <text x="916" y="194">Authorization: Bearer {TV_TOKEN}</text>
+    </g>
+    <g font-size="12.5">
+      <rect x="916" y="206" width="318" height="24" rx="12" fill="#173826" stroke="#56A64B"/>
+      <circle cx="930" cy="218" r="4" fill="#5ee6a0"/>
+      <text x="942" y="222.5" fill="#d6ffe8"><tspan font-weight="bold">200 / 202</tspan> → marked as sent</text>
+      <rect x="916" y="236" width="318" height="24" rx="12" fill="#3a1f24" stroke="#E02F44"/>
+      <circle cx="930" cy="248" r="4" fill="#ff6f7d"/>
+      <text x="942" y="252.5" fill="#ffd6db"><tspan font-weight="bold">400 / 413</tspan> → part dropped, logged</text>
+      <rect x="916" y="266" width="318" height="24" rx="12" fill="#3a2f16" stroke="#FF9830"/>
+      <circle cx="930" cy="278" r="4" fill="#ffb84d"/>
+      <text x="942" y="282.5" fill="#ffe9c2"><tspan font-weight="bold">other / no answer</tspan> → retry in an hour</text>
+    </g>
+    <path d="M1075 300 V326" stroke="#9d8fe6" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+    <!-- ============ 6. Telegram ============ -->
+    <g filter="url(#sh)">
+      <rect x="900" y="330" width="350" height="114" rx="12" fill="url(#card)" stroke="#2aabee" stroke-opacity="0.8" stroke-width="1.5"/>
+    </g>
+    <circle cx="922" cy="356" r="12" fill="url(#pad)"/>
+    <text x="922" y="361" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">6</text>
+    <text x="944" y="361" font-size="15" font-weight="bold" fill="#ffffff">Telegram</text>
+    <g transform="translate(1196,340) scale(2)">
+      <path d="M1 7.5 L15 1.5 L12.4 14.5 L8 10.6 Z" fill="#2aabee"/>
+      <path d="M8 10.6 L15 1.5 L6 9.4 L6.6 13.4 Z" fill="#a9dcff"/>
+    </g>
+    <text x="916" y="390" font-size="13" fill="#d9d2ff">digests silent by default (TV_SILENT=1),</text>
+    <text x="916" y="408" font-size="13" fill="#d9d2ff">urgent alerts with sound;</text>
+    <text x="916" y="426" font-size="13" fill="#d9d2ff">HTML: bold game names, links</text>
+
+    <!-- ============ monitoring ============ -->
+    <rect x="20" y="496" width="1240" height="266" rx="14" fill="#171233" opacity="0.65" stroke="#2f2660"/>
+    <text x="40" y="522" font-size="12" letter-spacing="1" fill="#8f82c8">MONITORING</text>
+
+    <g filter="url(#sh)">
+      <rect x="40" y="536" width="290" height="132" rx="12" fill="url(#card)" stroke="#9d8fe6" stroke-opacity="0.5" stroke-width="1.5"/>
+      <rect x="380" y="536" width="230" height="132" rx="12" fill="url(#card)" stroke="#ff8a50" stroke-opacity="0.7" stroke-width="1.5"/>
+      <rect x="660" y="536" width="250" height="132" rx="12" fill="url(#card)" stroke="#ffb84d" stroke-opacity="0.7" stroke-width="1.5"/>
+      <rect x="960" y="536" width="280" height="132" rx="12" fill="url(#warncard)" stroke="#ff8a6a" stroke-opacity="0.8" stroke-width="1.5"/>
+    </g>
+
+    <text x="56" y="562" font-size="15" font-weight="bold" fill="#ffffff">/metrics · /healthz</text>
+    <text x="56" y="581" font-size="12" fill="#b9addf">port 9893 (steam) · 9894 (twitch)</text>
+    <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="11.5" fill="#c9bfff">
+      <text x="56" y="603">games_notify_poll_total</text>
+      <text x="56" y="620">games_notify_last_poll_ok_timestamp</text>
+      <text x="56" y="637">games_notify_pending_events</text>
+      <text x="56" y="654">games_notify_digest_parts_total</text>
+    </g>
+
+    <g transform="translate(396,548)">
+      <path d="M8 0 C10 4 14 6 13 11 C12.5 14 10.4 16 8 16 C5.2 16 3 14 3 11 C3 8 6 7 6 3.6 C7 4.8 7.6 6 8 7.4 C8.8 5.4 8.8 2.6 8 0 Z" fill="url(#flame)"/>
+    </g>
+    <text x="420" y="562" font-size="15" font-weight="bold" fill="#ffffff">Prometheus</text>
+    <text x="396" y="590" font-size="13" fill="#d9d2ff">scrapes both roles</text>
+    <text x="396" y="608" font-size="13" fill="#d9d2ff">(job per role, see README)</text>
+    <text x="396" y="636" font-size="12" fill="#b9addf">poll counts, durations,</text>
+    <text x="396" y="653" font-size="12" fill="#b9addf">queue, digest times</text>
+
+    <g transform="translate(676,548)">
+      <rect x="0" y="8" width="4" height="8" rx="1" fill="#ffb84d"/>
+      <rect x="6" y="4" width="4" height="12" rx="1" fill="#ffb84d"/>
+      <rect x="12" y="0" width="4" height="16" rx="1" fill="#ffb84d"/>
+    </g>
+    <text x="700" y="562" font-size="15" font-weight="bold" fill="#ffffff">Grafana dashboard</text>
+    <text x="676" y="590" font-size="13" fill="#d9d2ff">built by</text>
+    <text x="676" y="608" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="12" fill="#ffd98a">deploy/games-dashboard.py</text>
+    <text x="676" y="636" font-size="12" fill="#b9addf">now · events · sources</text>
+    <text x="676" y="653" font-size="12" fill="#b9addf">and digests</text>
+
+    <text x="976" y="563" font-family="Noto Color Emoji, sans-serif" font-size="15">🔔</text>
+    <text x="1002" y="562" font-size="15" font-weight="bold" fill="#ffffff">Alert: source silent</text>
+    <text x="976" y="590" font-size="13" fill="#d9d2ff">last successful poll too old,</text>
+    <text x="976" y="608" font-size="13" fill="#d9d2ff">e.g. over 1 h for a 15 min source</text>
+    <text x="976" y="636" font-size="12" fill="#ffc9b8">your own Grafana or Prometheus</text>
+    <text x="976" y="653" font-size="12" fill="#ffc9b8">rule, to any contact point</text>
+
+    <g stroke="#9d8fe6" stroke-width="2" fill="none" marker-end="url(#ah)">
+      <path d="M330 602 H376"/><path d="M610 602 H656"/><path d="M910 602 H956"/>
+    </g>
+
+    <!-- healthcheck strip -->
+    <rect x="40" y="684" width="570" height="62" rx="12" fill="#120f26" stroke="#5ee6a0" stroke-opacity="0.6"/>
+    <text x="56" y="710" font-family="Noto Color Emoji, sans-serif" font-size="15">💚</text>
+    <text x="82" y="709" font-size="13" fill="#d9d2ff"><tspan font-weight="bold" fill="#ffffff">HEALTHCHECK</tspan> every 60 s → <tspan font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="12" fill="#7ff0b4">GET /healthz</tspan></text>
+    <text x="82" y="731" font-size="13" fill="#b9addf">200 ok · 503 "main loop stalled" → container unhealthy</text>
+    <path d="M185 684 V672" stroke="#5ee6a0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+    <rect x="660" y="684" width="580" height="62" rx="12" fill="#120f26" stroke="#3a2f72"/>
+    <text x="676" y="709" font-size="13" fill="#d9d2ff">Every poll updates counters and timestamps;</text>
+    <text x="676" y="731" font-size="13" fill="#d9d2ff">events per day / week are read from SQLite, so they survive restarts.</text>
+  </g>
+</svg>

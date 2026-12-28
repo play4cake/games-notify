@@ -5,7 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../docs"
 CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
 # Basic password store (no unlock prompts), no first-run dialogs, no scrollbars.
-FLAGS=(--headless=new --disable-gpu --no-first-run --password-store=basic --use-mock-keychain --hide-scrollbars)
+# Reduced motion: animated SVGs (terminal-demo.svg) skip the animation, so the PNG is their last (complete) frame.
+FLAGS=(--headless=new --disable-gpu --no-first-run --password-store=basic --use-mock-keychain --hide-scrollbars
+       --force-prefers-reduced-motion)
 [ -n "${CI:-}" ] && FLAGS+=(--no-sandbox)
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 for f in *.svg; do
