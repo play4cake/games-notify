@@ -164,6 +164,13 @@ podman build --format docker -t games-notify:0.2.2 .   # --format docker keeps H
 docker build -t games-notify:0.2.2 .
 ```
 
+Or use the prebuilt image from GitHub Container Registry (built by the release workflow, with a signed build provenance attestation):
+
+```bash
+podman pull ghcr.io/play4cake/games-notify:0.2.2     # or :latest
+gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.2 -R play4cake/games-notify
+```
+
 <a id="en-run"></a>
 
 ### Run
@@ -462,6 +469,13 @@ Unit tests need no network access; they also run during the image build.
 ```bash
 podman build --format docker -t games-notify:0.2.2 .   # --format docker сохраняет HEALTHCHECK
 docker build -t games-notify:0.2.2 .
+```
+
+Или готовый образ из GitHub Container Registry (его собирает workflow релиза, с подписанным подтверждением происхождения сборки):
+
+```bash
+podman pull ghcr.io/play4cake/games-notify:0.2.2     # или :latest
+gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.2 -R play4cake/games-notify
 ```
 
 <a id="ru-run"></a>
