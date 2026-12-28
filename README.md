@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="games-notify" width="100%"></p>
+
 # games-notify
 
 🇬🇧 [English](#en) · 🇷🇺 [Русский](#ru)
@@ -7,6 +9,8 @@
 ## 🇬🇧 English
 
 Game notifications for Telegram: Steam game changes (builds, patch notes, announcements, new DLC, prices and discounts) and Twitch Drops campaigns. Once an hour you get one digest grouped by game, with links. Messages are delivered through an HTTP alert gateway, so the service itself holds no Telegram bot token.
+
+<p align="center"><img src="docs/how-it-works.png" alt="How games-notify works: Steam and Twitch sources, SQLite queue, hourly digest through the alert gateway to Telegram, metrics to Prometheus and Grafana" width="90%"></p>
 
 - [Roles](#en-roles)
 - [steam role](#en-steam)
@@ -53,6 +57,8 @@ Links point to SteamDB, but SteamDB itself is never queried: it has no API and i
 
 The first pass takes 2–7 minutes (steamcmd downloads and updates itself), later passes are faster.
 
+<p align="center"><img src="docs/digest-steam.png" alt="Example Steam digest in Telegram" width="600"><br><sub>Example hourly digest (messages are in Russian)</sub></p>
+
 <a id="en-twitch"></a>
 
 ### twitch role
@@ -72,6 +78,8 @@ Why the Android app client:
 - 🎁 new campaign for a configured game: dates, rewards with watch time, account linking link if needed;
 - ▶️ an announced campaign has started;
 - ⏳ less than a day left.
+
+<p align="center"><img src="docs/digest-twitch.png" alt="Example Twitch Drops digest in Telegram" width="600"><br><sub>Example hourly digest (messages are in Russian)</sub></p>
 
 **Urgent alerts** bypass the digest, are sent with sound and at most once per `TWITCH_ALERT_REPEAT`:
 - the token is no longer accepted;
@@ -271,6 +279,8 @@ scrape_configs:
 
 `deploy/games-dashboard.py` builds the dashboard "games-notify · Steam & Twitch" and uploads it through the Grafana HTTP API (standard library only; re-running overwrites it).
 
+<p align="center"><img src="docs/dashboard.png" alt="Grafana dashboard games-notify · Steam &amp; Twitch" width="100%"><br><sub>Illustration with example data</sub></p>
+
 ```bash
 python3 deploy/games-dashboard.py --print > games-notify.json        # just the JSON (import it manually)
 GRAFANA_TOKEN=... python3 deploy/games-dashboard.py \
@@ -314,6 +324,8 @@ Unit tests need no network access; they also run during the image build.
 ## 🇷🇺 Русский
 
 Игровые уведомления в Telegram: изменения игр Steam (билды, патчноуты, анонсы, новые DLC, цены и скидки) и кампании Twitch Drops. Раз в час приходит одна сводка, сгруппированная по играм, со ссылками. Сообщения уходят через HTTP-шлюз алертов, поэтому токена Telegram-бота у самого сервиса нет.
+
+<p align="center"><img src="docs/how-it-works.png" alt="Как устроен games-notify: источники Steam и Twitch, очередь в SQLite, ежечасная сводка через шлюз алертов в Telegram, метрики в Prometheus и Grafana" width="90%"></p>
 
 - [Роли](#ru-roles)
 - [Роль steam](#ru-steam)
@@ -360,6 +372,8 @@ Unit tests need no network access; they also run during the image build.
 
 Первый проход занимает 2–7 минут (steamcmd скачивается и обновляется), дальше быстрее.
 
+<p align="center"><img src="docs/digest-steam.png" alt="Пример сводки Steam в Telegram" width="600"><br><sub>Пример ежечасной сводки</sub></p>
+
 <a id="ru-twitch"></a>
 
 ### Роль twitch
@@ -379,6 +393,8 @@ Unit tests need no network access; they also run during the image build.
 - 🎁 новая кампания по игре из списка: сроки, награды с минутами просмотра, ссылка на привязку аккаунта, если нужна;
 - ▶️ анонсированная кампания стартовала;
 - ⏳ до конца меньше суток.
+
+<p align="center"><img src="docs/digest-twitch.png" alt="Пример сводки Twitch Drops в Telegram" width="600"><br><sub>Пример ежечасной сводки</sub></p>
 
 **Срочные алерты** уходят мимо сводки, со звуком, не чаще раза в `TWITCH_ALERT_REPEAT`:
 - токен больше не принимается;
@@ -569,6 +585,8 @@ Content-Type: application/json
 ### Дашборд Grafana
 
 `deploy/games-dashboard.py` собирает дашборд «games-notify · Steam & Twitch» и загружает его через HTTP API Grafana (только стандартная библиотека; повторный запуск перезаписывает).
+
+<p align="center"><img src="docs/dashboard.png" alt="Дашборд Grafana games-notify · Steam &amp; Twitch" width="100%"><br><sub>Иллюстрация с примерными данными</sub></p>
 
 ```bash
 python3 deploy/games-dashboard.py --print > games-notify.json        # только JSON (импортировать вручную)

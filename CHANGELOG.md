@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README images: banner, how it works, example Steam and Twitch digests, an illustration of the Grafana dashboard (`docs/*.svg`, rendered by `tools/render-images.sh`).
+
 ## 0.2.4 — 2026-12-28
 
 - Stopping the container now interrupts any poll (NEWS, PRICES, DLC, Twitch), not only steamcmd: waiting for a response and pauses end at once. In 0.2.3 such a poll ran to the end and the container could be SIGKILLed after the stop timeout. An interrupted poll is not a source error and is repeated after the next start.

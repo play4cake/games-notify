@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="712" viewBox="0 0 1200 712">
+  <!-- Illustration (not a screenshot) of the Grafana dashboard built by deploy/games-dashboard.py, with example data -->
+  <defs>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5794F2" stop-opacity="0.35"/><stop offset="1" stop-color="#5794F2" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="712" fill="#111217"/>
+
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif" fill="#ccccdc">
+    <!-- top bar -->
+    <rect width="1200" height="48" fill="#181b1f"/>
+    <rect y="48" width="1200" height="1" fill="#2a2d35"/>
+    <g fill="#8e8ea0"><rect x="18" y="16" width="7" height="7" rx="1.5"/><rect x="27" y="16" width="7" height="7" rx="1.5"/><rect x="18" y="25" width="7" height="7" rx="1.5"/><rect x="27" y="25" width="7" height="7" rx="1.5"/></g>
+    <text x="46" y="29" font-size="14" fill="#8e8ea0">Dashboards  /  <tspan fill="#e4e4ef" font-weight="bold">games-notify · Steam &amp; Twitch</tspan></text>
+    <rect x="980" y="11" width="132" height="27" rx="3" fill="#111217" stroke="#2f323a"/>
+    <circle cx="996" cy="24.5" r="6" fill="none" stroke="#a8a8b8" stroke-width="1.5"/>
+    <path d="M996 21 V24.5 H999" stroke="#a8a8b8" stroke-width="1.5" fill="none"/>
+    <text x="1010" y="29" font-size="13" fill="#d8d9e3">Last 7 days</text>
+    <rect x="1120" y="11" width="64" height="27" rx="3" fill="#111217" stroke="#2f323a"/>
+    <path d="M1139 19 A6 6 0 1 0 1141 25" stroke="#a8a8b8" stroke-width="1.5" fill="none"/>
+    <path d="M1136.5 17.5 L1140 19.5 L1137 22.5" stroke="#a8a8b8" stroke-width="1.5" fill="none"/>
+    <text x="1150" y="29" font-size="13" fill="#d8d9e3">5m</text>
+
+    <!-- row: Now -->
+    <path d="M18 63 L22 67 L26 63" stroke="#d8d9e3" stroke-width="1.6" fill="none"/>
+    <text x="32" y="69" font-size="14" font-weight="bold" fill="#e4e4ef">Now</text>
+
+    <g font-size="11.5">
+      <rect x="16" y="80" width="139" height="92" rx="4" fill="#56A64B"/>
+      <text x="24" y="98" fill="#ffffff">Steam</text>
+      <text x="85.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#ffffff">OK</text>
+
+      <rect x="163" y="80" width="139" height="92" rx="4" fill="#56A64B"/>
+      <text x="171" y="98" fill="#ffffff">Twitch Drops</text>
+      <text x="232.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#ffffff">OK</text>
+
+      <rect x="310" y="80" width="139" height="92" rx="4" fill="#181b1f" stroke="#24272e"/>
+      <text x="318" y="98">Games tracked</text>
+      <text x="379.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#66C0F4">5</text>
+
+      <rect x="457" y="80" width="139" height="92" rx="4" fill="#181b1f" stroke="#24272e"/>
+      <text x="465" y="98">Events, 24 h</text>
+      <text x="526.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#66C0F4">16</text>
+
+      <rect x="604" y="80" width="139" height="92" rx="4" fill="#181b1f" stroke="#24272e"/>
+      <text x="612" y="98">Events, 7 days</text>
+      <text x="673.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#66C0F4">63</text>
+
+      <rect x="751" y="80" width="139" height="92" rx="4" fill="#66C0F4"/>
+      <text x="759" y="98" fill="#0b1a26">Waiting for digest</text>
+      <text x="820.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#0b1a26">6</text>
+
+      <rect x="898" y="80" width="139" height="92" rx="4" fill="#181b1f" stroke="#24272e"/>
+      <text x="906" y="98">Next digest in</text>
+      <text x="967.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#66C0F4">23 min</text>
+
+      <rect x="1045" y="80" width="139" height="92" rx="4" fill="#FF9830"/>
+      <text x="1053" y="98" fill="#2a1400">Poll failures, 24 h</text>
+      <text x="1114.5" y="146" text-anchor="middle" font-size="30" font-weight="bold" fill="#2a1400">1</text>
+    </g>
+
+    <!-- row: Events -->
+    <path d="M18 189 L22 193 L26 189" stroke="#d8d9e3" stroke-width="1.6" fill="none"/>
+    <text x="32" y="195" font-size="14" font-weight="bold" fill="#e4e4ef">Events</text>
+
+    <!-- New events by source: stacked bars, 6 h buckets -->
+    <rect x="16" y="206" width="580" height="206" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="24" y="224" font-size="12.5" font-weight="bold" fill="#d8d9e3">New events by source</text>
+    <g stroke="#2a2d35" stroke-width="1"><path d="M40 236 H584 M40 263 H584 M40 290 H584 M40 317 H584 M40 344 H584"/></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="end"><text x="34" y="240">8</text><text x="34" y="267">6</text><text x="34" y="294">4</text><text x="34" y="321">2</text><text x="34" y="348">0</text></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="middle"><text x="69" y="360">12/30</text><text x="147" y="360">12/31</text><text x="225" y="360">01/01</text><text x="302" y="360">01/02</text><text x="380" y="360">01/03</text><text x="458" y="360">01/04</text><text x="536" y="360">01/05</text></g>
+    <g opacity="0.85">
+      <g fill="#5794F2">
+        <rect x="43.2" y="330.5" width="13" height="13.5"/><rect x="82.1" y="317" width="13" height="27"/><rect x="120.9" y="330.5" width="13" height="13.5"/>
+        <rect x="159.8" y="330.5" width="13" height="13.5"/><rect x="198.6" y="317" width="13" height="27"/><rect x="237.5" y="330.5" width="13" height="13.5"/>
+        <rect x="276.4" y="330.5" width="13" height="13.5"/><rect x="315.2" y="303.5" width="13" height="40.5"/><rect x="373.5" y="330.5" width="13" height="13.5"/>
+        <rect x="412.4" y="317" width="13" height="27"/><rect x="451.2" y="330.5" width="13" height="13.5"/><rect x="490.1" y="317" width="13" height="27"/>
+        <rect x="529" y="330.5" width="13" height="13.5"/><rect x="567.8" y="303.5" width="13" height="40.5"/>
+      </g>
+      <g fill="#B877D9">
+        <rect x="62.6" y="330.5" width="13" height="13.5"/><rect x="82.1" y="303.5" width="13" height="13.5"/><rect x="140.4" y="330.5" width="13" height="13.5"/>
+        <rect x="198.6" y="290" width="13" height="27"/><rect x="256.9" y="330.5" width="13" height="13.5"/><rect x="315.2" y="276.5" width="13" height="27"/>
+        <rect x="334.7" y="330.5" width="13" height="13.5"/><rect x="373.5" y="317" width="13" height="13.5"/><rect x="431.8" y="317" width="13" height="27"/>
+        <rect x="490.1" y="303.5" width="13" height="13.5"/><rect x="529" y="303.5" width="13" height="27"/><rect x="548.4" y="330.5" width="13" height="13.5"/>
+        <rect x="567.8" y="276.5" width="13" height="27"/>
+      </g>
+      <g fill="#F2495C">
+        <rect x="120.9" y="303.5" width="13" height="27"/><rect x="276.4" y="317" width="13" height="13.5"/><rect x="412.4" y="276.5" width="13" height="40.5"/>
+        <rect x="509.5" y="317" width="13" height="27"/><rect x="548.4" y="317" width="13" height="13.5"/><rect x="567.8" y="249.5" width="13" height="27"/>
+      </g>
+      <g fill="#FADE2A"><rect x="315.2" y="263" width="13" height="13.5"/><rect x="529" y="290" width="13" height="13.5"/></g>
+      <g fill="#9146FF">
+        <rect x="140.4" y="317" width="13" height="13.5"/><rect x="218.1" y="317" width="13" height="27"/><rect x="354.1" y="330.5" width="13" height="13.5"/>
+        <rect x="431.8" y="290" width="13" height="27"/><rect x="509.5" y="303.5" width="13" height="13.5"/><rect x="548.4" y="276.5" width="13" height="40.5"/>
+      </g>
+    </g>
+    <g font-size="11" fill="#ccccdc">
+      <rect x="24" y="373" width="12" height="4" rx="1" fill="#5794F2"/><text x="42" y="380"><tspan font-family="Noto Color Emoji, sans-serif">🔧</tspan> builds (steamcmd) <tspan fill="#8e8ea0">22</tspan></text>
+      <rect x="208" y="373" width="12" height="4" rx="1" fill="#B877D9"/><text x="226" y="380"><tspan font-family="Noto Color Emoji, sans-serif">📰</tspan> news (ISteamNews) <tspan fill="#8e8ea0">18</tspan></text>
+      <rect x="396" y="373" width="12" height="4" rx="1" fill="#F2495C"/><text x="414" y="380"><tspan font-family="Noto Color Emoji, sans-serif">💲</tspan> prices (store) <tspan fill="#8e8ea0">11</tspan></text>
+      <rect x="24" y="391" width="12" height="4" rx="1" fill="#FADE2A"/><text x="42" y="398"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> DLC (store) <tspan fill="#8e8ea0">2</tspan></text>
+      <rect x="208" y="391" width="12" height="4" rx="1" fill="#9146FF"/><text x="226" y="398"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> Twitch Drops (GQL) <tspan fill="#8e8ea0">10</tspan></text>
+    </g>
+
+    <!-- By kind · 7 days -->
+    <rect x="604" y="206" width="286" height="206" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="612" y="224" font-size="12.5" font-weight="bold" fill="#d8d9e3">By kind · 7 days</text>
+    <g font-size="10.5">
+      <g fill="#24272e">
+        <rect x="744" y="237" width="112" height="12" rx="2"/><rect x="744" y="254" width="112" height="12" rx="2"/><rect x="744" y="271" width="112" height="12" rx="2"/>
+        <rect x="744" y="288" width="112" height="12" rx="2"/><rect x="744" y="305" width="112" height="12" rx="2"/><rect x="744" y="322" width="112" height="12" rx="2"/>
+        <rect x="744" y="339" width="112" height="12" rx="2"/><rect x="744" y="356" width="112" height="12" rx="2"/><rect x="744" y="373" width="112" height="12" rx="2"/>
+        <rect x="744" y="390" width="112" height="12" rx="2"/>
+      </g>
+      <rect x="744" y="237" width="112" height="12" rx="2" fill="#5794F2"/>
+      <rect x="744" y="254" width="35.6" height="12" rx="2" fill="#73BF69"/>
+      <rect x="744" y="271" width="56" height="12" rx="2" fill="#B877D9"/>
+      <rect x="744" y="288" width="10.2" height="12" rx="2" fill="#FADE2A"/>
+      <rect x="744" y="305" width="30.5" height="12" rx="2" fill="#FF9830"/>
+      <rect x="744" y="322" width="15.3" height="12" rx="2" fill="#C4A76B"/>
+      <rect x="744" y="339" width="10.2" height="12" rx="2" fill="#F2495C"/>
+      <rect x="744" y="356" width="20.4" height="12" rx="2" fill="#9146FF"/>
+      <rect x="744" y="373" width="15.3" height="12" rx="2" fill="#CA95E5"/>
+      <rect x="744" y="390" width="15.3" height="12" rx="2" fill="#8F3BB8"/>
+      <g fill="#ccccdc">
+        <text x="612" y="247"><tspan font-family="Noto Color Emoji, sans-serif">🔧</tspan> builds</text>
+        <text x="612" y="264"><tspan font-family="Noto Color Emoji, sans-serif">📝</tspan> patch notes</text>
+        <text x="612" y="281"><tspan font-family="Noto Color Emoji, sans-serif">📰</tspan> announcements</text>
+        <text x="612" y="298"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> DLC</text>
+        <text x="612" y="315"><tspan font-family="Noto Color Emoji, sans-serif">💸</tspan> discounts</text>
+        <text x="612" y="332"><tspan font-family="Noto Color Emoji, sans-serif">⌛</tspan> discount ended</text>
+        <text x="612" y="349"><tspan font-family="Noto Color Emoji, sans-serif">💲</tspan> prices</text>
+        <text x="612" y="366"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> new campaigns</text>
+        <text x="612" y="383"><tspan font-family="Noto Color Emoji, sans-serif">▶️</tspan> campaign started</text>
+        <text x="612" y="400"><tspan font-family="Noto Color Emoji, sans-serif">⏳</tspan> campaign ending</text>
+      </g>
+      <g text-anchor="end" font-weight="bold">
+        <text x="882" y="247" fill="#5794F2">22</text><text x="882" y="264" fill="#73BF69">7</text><text x="882" y="281" fill="#B877D9">11</text>
+        <text x="882" y="298" fill="#FADE2A">2</text><text x="882" y="315" fill="#FF9830">6</text><text x="882" y="332" fill="#C4A76B">3</text>
+        <text x="882" y="349" fill="#F2495C">2</text><text x="882" y="366" fill="#a77bff">4</text><text x="882" y="383" fill="#CA95E5">3</text>
+        <text x="882" y="400" fill="#b070e0">3</text>
+      </g>
+    </g>
+
+    <!-- Most active games · 7 days -->
+    <rect x="898" y="206" width="286" height="206" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="906" y="224" font-size="12.5" font-weight="bold" fill="#d8d9e3">Most active games · 7 days</text>
+    <g font-size="11.5">
+      <g fill="#24272e">
+        <rect x="1028" y="242" width="118" height="20" rx="2"/><rect x="1028" y="276" width="118" height="20" rx="2"/><rect x="1028" y="310" width="118" height="20" rx="2"/>
+        <rect x="1028" y="344" width="118" height="20" rx="2"/><rect x="1028" y="378" width="118" height="20" rx="2"/>
+      </g>
+      <g fill="#66C0F4">
+        <rect x="1028" y="242" width="118" height="20" rx="2"/><rect x="1028" y="276" width="93" height="20" rx="2"/><rect x="1028" y="310" width="81" height="20" rx="2"/>
+        <rect x="1028" y="344" width="62" height="20" rx="2"/><rect x="1028" y="378" width="37" height="20" rx="2"/>
+      </g>
+      <g fill="#ccccdc">
+        <text x="906" y="256">Counter-Strike 2</text><text x="906" y="290">Valheim</text><text x="906" y="324">Dota 2</text>
+        <text x="906" y="358">Baldur's Gate 3</text><text x="906" y="392">Team Fortress 2</text>
+      </g>
+      <g text-anchor="end" font-weight="bold" fill="#66C0F4">
+        <text x="1176" y="256">19</text><text x="1176" y="290">15</text><text x="1176" y="324">13</text><text x="1176" y="358">10</text><text x="1176" y="392">6</text>
+      </g>
+    </g>
+
+    <!-- row: Sources and digests -->
+    <path d="M18 431 L22 435 L26 431" stroke="#d8d9e3" stroke-width="1.6" fill="none"/>
+    <text x="32" y="437" font-size="14" font-weight="bold" fill="#e4e4ef">Sources and digests</text>
+
+    <!-- Sources table -->
+    <rect x="16" y="450" width="580" height="234" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="24" y="468" font-size="12.5" font-weight="bold" fill="#d8d9e3">Sources</text>
+    <g font-size="12" font-weight="bold" fill="#6E9FFF">
+      <text x="26" y="495">source</text><text x="250" y="495">polled ago</text><text x="340" y="495">duration</text>
+      <text x="428" y="495">ok, 24 h</text><text x="506" y="495">failed, 24 h</text>
+    </g>
+    <g fill="#2a2d35"><rect x="16" y="504" width="580" height="1"/><rect x="16" y="537" width="580" height="1"/><rect x="16" y="570" width="580" height="1"/><rect x="16" y="603" width="580" height="1"/><rect x="16" y="636" width="580" height="1"/></g>
+    <g fill="#56A64B"><rect x="500" y="506" width="92" height="30"/><rect x="500" y="539" width="92" height="30"/><rect x="500" y="605" width="92" height="30"/><rect x="500" y="638" width="92" height="30"/></g>
+    <rect x="500" y="572" width="92" height="30" fill="#FF9830"/>
+    <g font-size="12" fill="#ccccdc">
+      <text x="26" y="525"><tspan font-family="Noto Color Emoji, sans-serif">🔧</tspan> builds (steamcmd)</text>
+      <text x="250" y="525" fill="#73BF69">8 min</text><text x="340" y="525">1.6 min</text><text x="428" y="525">48</text>
+      <text x="26" y="558"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> Twitch Drops (GQL)</text>
+      <text x="250" y="558" fill="#73BF69">12 min</text><text x="340" y="558">1.2 s</text><text x="428" y="558">48</text>
+      <text x="26" y="591"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> DLC (store)</text>
+      <text x="250" y="591" fill="#73BF69">33 min</text><text x="340" y="591">3.8 s</text><text x="428" y="591">23</text>
+      <text x="26" y="624"><tspan font-family="Noto Color Emoji, sans-serif">📰</tspan> news (ISteamNews)</text>
+      <text x="250" y="624" fill="#73BF69">3 min</text><text x="340" y="624">2.4 s</text><text x="428" y="624">96</text>
+      <text x="26" y="657"><tspan font-family="Noto Color Emoji, sans-serif">💲</tspan> prices (store)</text>
+      <text x="250" y="657" fill="#73BF69">3 min</text><text x="340" y="657">1.1 s</text><text x="428" y="657">96</text>
+      <g fill="#ffffff"><text x="508" y="525">0</text><text x="508" y="558">0</text><text x="508" y="624">0</text><text x="508" y="657">0</text></g>
+      <text x="508" y="591" fill="#2a1400">1</text>
+    </g>
+
+    <!-- Poll duration -->
+    <rect x="604" y="450" width="286" height="234" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="612" y="468" font-size="12.5" font-weight="bold" fill="#d8d9e3">Poll duration</text>
+    <g stroke="#2a2d35"><path d="M650 476 H882 M650 517.3 H882 M650 558.7 H882 M650 600 H882"/></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="end"><text x="644" y="480">3 min</text><text x="644" y="521">2 min</text><text x="644" y="562">1 min</text><text x="644" y="604">0 s</text></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="middle"><text x="666" y="614">12/30</text><text x="732" y="614">01/01</text><text x="798" y="614">01/03</text><text x="864" y="614">01/05</text></g>
+    <path d="M650 534.5 L658 524.2 L666 539.4 L674 503.5 L682 529.7 L690 533.9 L698 479.4 L706 517.3 L714 538 L722 527.7 L730 532.5 L738 509.1 L746 531.1 L754 536.6 L762 489.8 L770 520.8 L778 535.2 L786 525.6 L794 531.8 L802 513.9 L810 530.4 L818 535.9 L826 496.7 L834 518.7 L842 533.2 L850 528.3 L858 533.9 L866 511.8 L874 531.8 L882 522.8 V600 H650 Z" fill="url(#area)"/>
+    <path d="M650 534.5 L658 524.2 L666 539.4 L674 503.5 L682 529.7 L690 533.9 L698 479.4 L706 517.3 L714 538 L722 527.7 L730 532.5 L738 509.1 L746 531.1 L754 536.6 L762 489.8 L770 520.8 L778 535.2 L786 525.6 L794 531.8 L802 513.9 L810 530.4 L818 535.9 L826 496.7 L834 518.7 L842 533.2 L850 528.3 L858 533.9 L866 511.8 L874 531.8 L882 522.8" fill="none" stroke="#5794F2" stroke-width="2"/>
+    <path d="M650 596.6 L682 597.6 L714 595.9 L746 597.2 L778 596.2 L810 597.8 L842 596.4 L882 597" fill="none" stroke="#FADE2A" stroke-width="1.6"/>
+    <path d="M650 598.2 L682 597.9 L714 598.6 L746 597.7 L778 598.4 L810 598 L842 598.5 L882 598.1" fill="none" stroke="#B877D9" stroke-width="1.6"/>
+    <path d="M650 599.2 L690 599 L730 599.4 L770 599.1 L810 599.3 L850 599 L882 599.2" fill="none" stroke="#9146FF" stroke-width="1.6"/>
+    <path d="M650 599.4 L700 599.3 L750 599.5 L800 599.2 L850 599.4 L882 599.3" fill="none" stroke="#F2495C" stroke-width="1.6"/>
+    <g font-size="10" fill="#ccccdc">
+      <rect x="610" y="628" width="12" height="4" rx="1" fill="#5794F2"/><text x="626" y="634"><tspan font-family="Noto Color Emoji, sans-serif">🔧</tspan> builds (steamcmd)</text>
+      <rect x="746" y="628" width="12" height="4" rx="1" fill="#B877D9"/><text x="762" y="634"><tspan font-family="Noto Color Emoji, sans-serif">📰</tspan> news (ISteamNews)</text>
+      <rect x="610" y="645" width="12" height="4" rx="1" fill="#F2495C"/><text x="626" y="651"><tspan font-family="Noto Color Emoji, sans-serif">💲</tspan> prices (store)</text>
+      <rect x="746" y="645" width="12" height="4" rx="1" fill="#FADE2A"/><text x="762" y="651"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> DLC (store)</text>
+      <rect x="610" y="662" width="12" height="4" rx="1" fill="#9146FF"/><text x="626" y="668"><tspan font-family="Noto Color Emoji, sans-serif">🎁</tspan> Twitch Drops (GQL)</text>
+    </g>
+
+    <!-- Telegram digests (parts) -->
+    <rect x="898" y="450" width="286" height="234" rx="4" fill="#181b1f" stroke="#24272e"/>
+    <text x="906" y="468" font-size="12.5" font-weight="bold" fill="#d8d9e3">Telegram digests (parts)</text>
+    <g stroke="#2a2d35"><path d="M924 476 H1176 M924 507 H1176 M924 538 H1176 M924 569 H1176 M924 600 H1176"/></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="end"><text x="918" y="480">8</text><text x="918" y="511">6</text><text x="918" y="542">4</text><text x="918" y="573">2</text><text x="918" y="604">0</text></g>
+    <g font-size="10.5" fill="#8e8ea0" text-anchor="middle"><text x="942" y="614">12/30</text><text x="1014" y="614">01/01</text><text x="1086" y="614">01/03</text><text x="1158" y="614">01/05</text></g>
+    <g fill="#56A64B" opacity="0.85">
+      <rect x="926" y="584.5" width="4" height="15.5"/><rect x="935" y="584.5" width="4" height="15.5"/><rect x="944" y="584.5" width="4" height="15.5"/>
+      <rect x="962" y="584.5" width="4" height="15.5"/><rect x="971" y="584.5" width="4" height="15.5"/><rect x="980" y="584.5" width="4" height="15.5"/>
+      <rect x="998" y="584.5" width="4" height="15.5"/><rect x="1007" y="584.5" width="4" height="15.5"/><rect x="1016" y="584.5" width="4" height="15.5"/>
+      <rect x="1025" y="584.5" width="4" height="15.5"/><rect x="1034" y="584.5" width="4" height="15.5"/><rect x="1052" y="584.5" width="4" height="15.5"/>
+      <rect x="1061" y="584.5" width="4" height="15.5"/><rect x="1070" y="584.5" width="4" height="15.5"/><rect x="1079" y="584.5" width="4" height="15.5"/>
+      <rect x="1097" y="584.5" width="4" height="15.5"/><rect x="1106" y="584.5" width="4" height="15.5"/><rect x="1115" y="584.5" width="4" height="15.5"/>
+      <rect x="1133" y="584.5" width="4" height="15.5"/><rect x="1142" y="584.5" width="4" height="15.5"/><rect x="1151" y="584.5" width="4" height="15.5"/>
+      <rect x="1160" y="584.5" width="4" height="15.5"/>
+    </g>
+    <path d="M924 600 L928 584.5 L932 600 L937 584.5 L941 600 L946 553.5 L950 600 L955 600 L964 553.5 L968 600 L973 569 L977 600 L982 584.5 L986 600 L995 600 L1000 538 L1004 600 L1009 569 L1013 600 L1018 584.5 L1022 600 L1027 584.5 L1031 600 L1036 569 L1040 600 L1049 600 L1054 507 L1058 600 L1063 584.5 L1067 600 L1072 584.5 L1076 600 L1081 569 L1085 600 L1094 600 L1099 522.5 L1103 600 L1108 538 L1112 600 L1117 584.5 L1121 600 L1130 600 L1135 553.5 L1139 600 L1144 553.5 L1148 600 L1153 538 L1157 600 L1162 522.5 L1166 600 L1172 491.5" fill="none" stroke="#66C0F4" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <g font-size="10.5" fill="#ccccdc">
+      <rect x="906" y="628" width="12" height="4" rx="1" fill="#56A64B"/><text x="923" y="634">accepted by gateway <tspan fill="#8e8ea0">22</tspan></text>
+      <rect x="906" y="645" width="12" height="4" rx="1" fill="#66C0F4"/><text x="923" y="651">waiting for digest</text>
+    </g>
+  </g>
+  <text x="1184" y="703" text-anchor="end" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" font-style="italic" fill="#6e7080">illustration · example data</text>
+</svg>
