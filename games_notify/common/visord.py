@@ -9,7 +9,7 @@ Any endpoint compatible with the request body below works as the gateway.
 
 import time
 
-from . import http
+from . import http, stopping
 
 PART_LIMIT = 3800
 
@@ -63,6 +63,8 @@ def send_digest(cfg, st, metrics, log, header, build_blocks):
         return 0
     sent = 0
     for text, ids in split(header, build_blocks(cfg, events)):
+        if stopping.requested():
+            break  # stopping: the remaining parts are sent after the next start
         if cfg.dry_run:
             log.info("DRY_RUN digest:\n%s", text)
             st.mark_sent(ids)

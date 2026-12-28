@@ -17,7 +17,7 @@ import urllib.request
 
 from . import __version__
 from .common import metrics as m
-from .common import visord
+from .common import stopping, visord
 from .common.base import ConfigError, Interrupted
 from .common.store import Store
 
@@ -52,10 +52,11 @@ def refresh_stats(st, metrics, now=None, namer=str):
 
 def poll(role, cfg, st, metrics, log, name, fn):
     t0 = time.monotonic()
+    log.info("%s: polling", name)
     try:
         n = fn(cfg, st)
     except Interrupted as e:  # the container is stopping in the middle of a poll - not a source error
-        log.info("%s", e)
+        log.info("%s: poll interrupted: %s", name, e)
         return
     except Exception as e:  # noqa: BLE001 - a failing source must not break the main loop
         metrics.inc("games_notify_poll_total", {"source": name, "result": "error"})
@@ -91,6 +92,7 @@ def run(role, cfg, once=False):
         stop["flag"] = True
         if on_stop:
             on_stop()
+        stopping.request()
 
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
@@ -111,7 +113,7 @@ def run(role, cfg, once=False):
         if polled:
             refresh_stats(st, metrics, namer=namer)
         metrics.set("games_notify_pending_events", st.pending_count())
-        if time.time() >= digest_due:
+        if time.time() >= digest_due and not stop["flag"]:
             visord.send_digest(cfg, st, metrics, log, role.header(cfg, time.time()), role.build_blocks)
             st.cleanup()
             metrics.set("games_notify_pending_events", st.pending_count())
