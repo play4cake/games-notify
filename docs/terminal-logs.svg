@@ -37,8 +37,8 @@
 
   <!-- 12 px DejaVu Sans Mono, 18 px per line, first baseline at 92 -->
   <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="12" fill="#d9d2ff" xml:space="preserve">
-    <text x="36" y="92"><tspan fill="#5ee6a0">$</tspan> podman logs --since 3h <tspan fill="#66c0f4">games-notify-steam</tspan></text>
-    <text x="36" y="110"><tspan fill="#8f82c8">2026-01-05 11:00:03,118</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> v0.2.2, role steam: games 5, sources: BUILDS(5), NEWS(5), PRICES(5), DLC(5), region am</text>
+    <text x="36" y="92"><tspan fill="#5ee6a0">$</tspan> podman logs --since 3h <tspan fill="#66c0f4">games-notify-steam</tspan> | grep -v polling</text>
+    <text x="36" y="110"><tspan fill="#8f82c8">2026-01-05 11:00:03,118</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> v0.2.4, role steam: games 5, sources: BUILDS(5), NEWS(5), PRICES(5), DLC(5), region am</text>
     <text x="36" y="128"><tspan fill="#8f82c8">2026-01-05 11:02:47,904</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> BUILDS: 1 new events</text>
     <text x="36" y="146"><tspan fill="#8f82c8">2026-01-05 11:02:49,331</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> NEWS: 2 new events</text>
     <text x="36" y="164"><tspan fill="#8f82c8">2026-01-05 12:17:40,052</tspan> <tspan fill="#ffb84d">WARNING</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> PRICES: poll failed: HttpError: HTTP 429 https://store.steampowered.com/api/appdetails</text>
@@ -46,8 +46,8 @@
     <text x="36" y="200"><tspan fill="#8f82c8">2026-01-05 13:18:05,229</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> DLC: 1 new events</text>
     <text x="36" y="218"><tspan fill="#8f82c8">2026-01-05 13:33:12,880</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> NEWS: 1 new events</text>
 
-    <text x="36" y="254"><tspan fill="#5ee6a0">$</tspan> podman logs --since 3h <tspan fill="#b48cff">games-notify-twitch</tspan></text>
-    <text x="36" y="272"><tspan fill="#8f82c8">2026-01-05 11:00:04,457</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">twitch-drops-notify:</tspan> v0.2.2, role twitch: games in filter: 5, poll every 1800 s</text>
+    <text x="36" y="254"><tspan fill="#5ee6a0">$</tspan> podman logs --since 3h <tspan fill="#b48cff">games-notify-twitch</tspan> | grep -v polling</text>
+    <text x="36" y="272"><tspan fill="#8f82c8">2026-01-05 11:00:04,457</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">twitch-drops-notify:</tspan> v0.2.4, role twitch: games in filter: 5, poll every 1800 s</text>
     <text x="36" y="290"><tspan fill="#8f82c8">2026-01-05 11:00:06,912</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">twitch:</tspan> Drops currently available for games (7): Apex Legends, Counter-Strike, Dota 2, Marvel Rivals, Rust, Valheim, World of Tanks</text>
     <text x="36" y="308"><tspan fill="#8f82c8">2026-01-05 11:00:07,300</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">twitch-drops-notify:</tspan> CAMPAIGNS: 3 new events</text>
     <text x="36" y="326"><tspan fill="#8f82c8">2026-01-05 12:30:09,114</tspan> <tspan fill="#ffb84d">WARNING</tspan> <tspan fill="#b48cff">twitch:</tspan> campaign details 4f1c2a8e-91b0-4c55-a3de-7d2f0e6b9a41: gql: DropCampaignDetails: service timeout</text>

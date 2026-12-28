@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/banner.png" alt="games-notify" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/play4cake/games-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/games-notify?style=for-the-badge&amp;label=release&amp;color=7c5cff&amp;labelColor=231b4a" alt="Latest release"></a>
-  <a href="https://github.com/play4cake/games-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/games-notify/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI&amp;labelColor=231b4a" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/games-notify?style=for-the-badge&amp;color=ffb84d&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <a href="https://github.com/play4cake/games-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/games-notify?style=flat-square&amp;label=release&amp;color=7c5cff&amp;labelColor=231b4a" alt="Latest release"></a>
+  <a href="https://github.com/play4cake/games-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/games-notify/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;labelColor=231b4a" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/games-notify?style=flat-square&amp;color=ffb84d&amp;labelColor=231b4a" alt="License: MIT"></a>
   <img src="docs/badges/python.svg" alt="Python 3.13, no dependencies">
   <img src="docs/badges/container.svg" alt="Container: podman or docker">
   <img src="docs/badges/ghcr.svg" alt="Prebuilt image on ghcr.io with build provenance attestation">
@@ -187,15 +187,15 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 No PyPI dependencies; unit tests run during the build.
 
 ```bash
-podman build --format docker -t games-notify:0.2.2 .   # --format docker keeps HEALTHCHECK
-docker build -t games-notify:0.2.2 .
+podman build --format docker -t games-notify:0.2.4 .   # --format docker keeps HEALTHCHECK
+docker build -t games-notify:0.2.4 .
 ```
 
 Or use the prebuilt image from GitHub Container Registry (built by the release workflow, with a signed build provenance attestation):
 
 ```bash
-podman pull ghcr.io/play4cake/games-notify:0.2.2     # or :latest
-gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.2 -R play4cake/games-notify
+podman pull ghcr.io/play4cake/games-notify:0.2.4     # or :latest
+gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/games-notify
 ```
 
 <a id="en-run"></a>
@@ -221,7 +221,7 @@ podman run -d --name games-notify-steam \
   --env-file /opt/games-notify/env/steam.env --env-file /opt/games-notify/env/visord.env \
   -v /opt/games-notify/data/steam:/data:Z \
   -p 127.0.0.1:9893:9893 \
-  games-notify:0.2.2 steam run
+  games-notify:0.2.4 steam run
 
 # twitch role (twitch.env sets METRICS_PORT=9894)
 podman run -d --name games-notify-twitch \
@@ -230,12 +230,12 @@ podman run -d --name games-notify-twitch \
   --env-file /opt/games-notify/env/twitch.env --env-file /opt/games-notify/env/visord.env \
   -v /opt/games-notify/data/twitch:/data:Z \
   -p 127.0.0.1:9894:9894 \
-  games-notify:0.2.2 twitch run
+  games-notify:0.2.4 twitch run
 ```
 
 `docker run` takes the same options (drop `:Z` if SELinux is not used). `/metrics` and `/healthz` have no authentication — publish them only on a loopback or internal address. The image healthcheck queries `/healthz`.
 
-Quick test without a gateway: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.2 steam send-test`.
+Quick test without a gateway: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.4 steam send-test`.
 
 <p align="center"><img src="docs/terminal-demo.svg" alt="Terminal: check-config, send-test with DRY_RUN=1 printing the digest to the log, container health and metrics" width="100%"><br><sub>check-config, send-test with <code>DRY_RUN=1</code>, health and metrics (animated; <a href="docs/terminal-demo.png">static image</a>)</sub></p>
 
@@ -516,15 +516,15 @@ Unit tests need no network access; they also run during the image build.
 Зависимостей из PyPI нет; юнит-тесты гоняются при сборке.
 
 ```bash
-podman build --format docker -t games-notify:0.2.2 .   # --format docker сохраняет HEALTHCHECK
-docker build -t games-notify:0.2.2 .
+podman build --format docker -t games-notify:0.2.4 .   # --format docker сохраняет HEALTHCHECK
+docker build -t games-notify:0.2.4 .
 ```
 
 Или готовый образ из GitHub Container Registry (его собирает workflow релиза, с подписанным подтверждением происхождения сборки):
 
 ```bash
-podman pull ghcr.io/play4cake/games-notify:0.2.2     # или :latest
-gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.2 -R play4cake/games-notify
+podman pull ghcr.io/play4cake/games-notify:0.2.4     # или :latest
+gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/games-notify
 ```
 
 <a id="ru-run"></a>
@@ -550,7 +550,7 @@ podman run -d --name games-notify-steam \
   --env-file /opt/games-notify/env/steam.env --env-file /opt/games-notify/env/visord.env \
   -v /opt/games-notify/data/steam:/data:Z \
   -p 127.0.0.1:9893:9893 \
-  games-notify:0.2.2 steam run
+  games-notify:0.2.4 steam run
 
 # роль twitch (в twitch.env задан METRICS_PORT=9894)
 podman run -d --name games-notify-twitch \
@@ -559,12 +559,12 @@ podman run -d --name games-notify-twitch \
   --env-file /opt/games-notify/env/twitch.env --env-file /opt/games-notify/env/visord.env \
   -v /opt/games-notify/data/twitch:/data:Z \
   -p 127.0.0.1:9894:9894 \
-  games-notify:0.2.2 twitch run
+  games-notify:0.2.4 twitch run
 ```
 
 `docker run` принимает те же параметры (`:Z` убрать, если SELinux нет). У `/metrics` и `/healthz` нет авторизации — публиковать только на loopback или внутреннем адресе. Healthcheck образа опрашивает `/healthz`.
 
-Быстрая проверка без шлюза: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.2 steam send-test`.
+Быстрая проверка без шлюза: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.4 steam send-test`.
 
 <p align="center"><img src="docs/terminal-demo.svg" alt="Терминал: check-config, send-test с DRY_RUN=1 (сводка печатается в лог), состояние контейнеров и метрики" width="100%"><br><sub>check-config, send-test с <code>DRY_RUN=1</code>, здоровье и метрики (анимация; <a href="docs/terminal-demo.png">статичная картинка</a>)</sub></p>
 

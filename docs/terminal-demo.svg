@@ -68,10 +68,10 @@
 
   <!-- terminal text: 13 px DejaVu Sans Mono, 19 px per line, first baseline at 92 -->
   <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13" fill="#d9d2ff" xml:space="preserve">
-    <text x="36" y="92"><tspan fill="#5ee6a0">$</tspan> podman run --rm <tspan fill="#7cc4ff">-e DRY_RUN=1 --env-file steam.env</tspan> games-notify:0.2.2 <tspan fill="#ffd75e">steam check-config</tspan></text>
+    <text x="36" y="92"><tspan fill="#5ee6a0">$</tspan> podman run --rm <tspan fill="#7cc4ff">-e DRY_RUN=1 --env-file steam.env</tspan> games-notify:0.2.4 <tspan fill="#ffd75e">steam check-config</tspan></text>
     <text x="36" y="111"><tspan fill="#5ee6a0">ok:</tspan> steamdb-updates-notify - games 5, sources: BUILDS(5), NEWS(5), PRICES(5), DLC(5), region am</text>
 
-    <text x="36" y="149"><tspan fill="#5ee6a0">$</tspan> podman run --rm <tspan fill="#7cc4ff">-e DRY_RUN=1 --env-file steam.env</tspan> games-notify:0.2.2 <tspan fill="#ffd75e">steam send-test</tspan></text>
+    <text x="36" y="149"><tspan fill="#5ee6a0">$</tspan> podman run --rm <tspan fill="#7cc4ff">-e DRY_RUN=1 --env-file steam.env</tspan> games-notify:0.2.4 <tspan fill="#ffd75e">steam send-test</tspan></text>
     <text x="36" y="168"><tspan fill="#8f82c8">2026-01-05 14:02:11,402</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> send-test: alert gateway HTTP 202 (DRY_RUN)</text>
     <text x="36" y="187"><tspan fill="#8f82c8">2026-01-05 14:02:11,402</tspan> <tspan fill="#5ee6a0">INFO</tspan> <tspan fill="#b48cff">steamdb-updates-notify:</tspan> <tspan font-family="Noto Color Emoji, sans-serif">🧪</tspan> <tspan fill="#8f82c8">&lt;b&gt;</tspan>ТЕСТ<tspan fill="#8f82c8">&lt;/b&gt;</tspan> · <tspan font-family="Noto Color Emoji, sans-serif">🎮</tspan> <tspan fill="#8f82c8">&lt;b&gt;</tspan>Steam: изменения за час<tspan fill="#8f82c8">&lt;/b&gt;</tspan> · 05.01 14:02 GMT+4</text>
 
