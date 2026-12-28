@@ -12,6 +12,10 @@ class ConfigError(ValueError):
     pass
 
 
+class Interrupted(Exception):
+    """A poll was cut short by a stop signal (SIGTERM/SIGINT): not a source failure, not counted as an error."""
+
+
 def items(raw, sep=","):
     return [x.strip() for x in (raw or "").replace("\n", sep).split(sep) if x.strip()]
 
