@@ -21,7 +21,7 @@ import threading
 import time
 import urllib.parse
 
-from ..common import http
+from ..common import http, stopping
 from ..common.base import Interrupted
 from . import vdf
 
@@ -115,7 +115,7 @@ def _run_steamcmd(cfg, appids):
         cmd += ["+app_info_print", str(a)]
     cmd.append("+quit")
     if _proc["stopping"]:
-        raise Interrupted("BUILDS: stopping before steamcmd started")
+        raise Interrupted("stopping before steamcmd started")
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
                          start_new_session=True)
     _proc["p"] = p
@@ -130,7 +130,7 @@ def _run_steamcmd(cfg, appids):
     finally:
         _proc["p"] = None
     if _proc["stopping"]:
-        raise Interrupted("BUILDS: steamcmd interrupted by stop (exit code %s)" % p.returncode)
+        raise Interrupted("steamcmd interrupted by stop (exit code %s)" % p.returncode)
     return out
 
 
@@ -194,7 +194,7 @@ def poll_news(cfg, st):
             if st.add_event(appid, _news_kind(it), title, it.get("url") or store_link(appid), "news:" + gid):
                 n += 1
         st.put(key, {"checked": time.time()})
-        time.sleep(0.3)
+        stopping.sleep(0.3)
     return n
 
 
@@ -205,7 +205,7 @@ def _store(cfg, appids, filters=None):
     if filters:
         q["filters"] = filters
     data = http.get_json(STORE_URL + urllib.parse.urlencode(q))
-    time.sleep(cfg.request_pause)
+    stopping.sleep(cfg.request_pause)
     return data or {}
 
 
@@ -277,7 +277,11 @@ def poll_dlc(cfg, st):
         if known is None:
             continue  # baseline
         for dlc_id in sorted(set(dlc) - set(known.get("dlc") or [])):
-            info = (_store(cfg, [dlc_id]).get(str(dlc_id)) or {}).get("data")
+            try:
+                info = (_store(cfg, [dlc_id]).get(str(dlc_id)) or {}).get("data")
+            except Interrupted:
+                st.put(key, known)  # stopped before the event: restore the old list or the new DLC is lost
+                raise
             info = info if isinstance(info, dict) else {}
             name = info.get("name") or "DLC %d" % dlc_id
             extra = []

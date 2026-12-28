@@ -1,9 +1,10 @@
 """HTTP without third-party libraries: GET JSON with retries on 429/5xx, POST JSON (shared by the steam and twitch roles)."""
 
 import json
-import time
 import urllib.error
 import urllib.request
+
+from . import stopping
 
 UA = "games-notify/0.2 (+self-hosted)"  # no personal data in the User-Agent
 
@@ -19,18 +20,18 @@ def get_json(url, timeout=30, tries=3):
     for attempt in range(1, tries + 1):
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with stopping.interruptible(), urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             # 429 from the Steam store is common (limit ~200 requests per 5 min): wait and retry.
             if e.code in (429, 500, 502, 503, 504) and attempt < tries:
-                time.sleep(delay)
+                stopping.sleep(delay)
                 delay *= 4
                 continue
             raise HttpError(e.code, url.split("?")[0])
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt < tries:
-                time.sleep(delay)
+                stopping.sleep(delay)
                 delay *= 4
                 continue
             raise HttpError("net", str(e))

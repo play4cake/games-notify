@@ -5,4 +5,4 @@ One image, two roles:
   twitch - twitch-drops-notify: Twitch Drops campaigns for the configured games.
 """
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"

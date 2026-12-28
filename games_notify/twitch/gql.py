@@ -9,6 +9,8 @@ import secrets
 import urllib.error
 import urllib.request
 
+from ..common import stopping
+
 GQL_URL = "https://gql.twitch.tv/gql"
 VALIDATE_URL = "https://id.twitch.tv/oauth2/validate"
 
@@ -42,7 +44,7 @@ class Client:
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, headers=headers or self.headers, method="POST" if data else "GET")
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with stopping.interruptible(), urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             if e.code == 401:

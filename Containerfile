@@ -35,6 +35,9 @@ USER 65534:65534
 VOLUME /data
 # steam - 9893, twitch - 9894 (METRICS_PORT; set METRICS_PORT=9894 for the twitch container)
 ENV METRICS_PORT=9893
+# While glibc waits for a DNS answer, Python cannot run the SIGTERM handler. The default is up to 2 servers x 2 attempts
+# x 5 s = 20 s, longer than the usual stop timeout; with this it is up to 6 s.
+ENV RES_OPTIONS="timeout:3 attempts:1"
 EXPOSE 9893/tcp 9894/tcp
 HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
     CMD ["python", "-m", "games_notify", "healthcheck"]

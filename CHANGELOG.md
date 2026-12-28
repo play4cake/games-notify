@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4 — 2026-12-28
+
+- Stopping the container now interrupts any poll (NEWS, PRICES, DLC, Twitch), not only steamcmd: waiting for a response and pauses end at once. In 0.2.3 such a poll ran to the end and the container could be SIGKILLed after the stop timeout. An interrupted poll is not a source error and is repeated after the next start.
+- A new DLC is not lost if the stop arrives while its name is being requested.
+- After a stop signal no new digest or further digest part is sent; they are sent after the next start.
+- The start of every poll is logged.
+- Image: `RES_OPTIONS="timeout:3 attempts:1"`, so waiting for DNS without a network does not delay the stop for 20 s.
+
 ## 0.2.3 — 2026-12-28
 
 - steam: stopping the container no longer kills steamcmd with SIGKILL. steamcmd runs in its own process group; on SIGTERM/SIGINT the group gets SIGTERM, then SIGKILL after 5 s. An interrupted poll is not counted as a source error. Before, the container runtime waited for the stop timeout and killed the container in the middle of a steamcmd run.
