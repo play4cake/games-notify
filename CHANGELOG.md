@@ -6,6 +6,7 @@
 - A new DLC is not lost if the stop arrives while its name is being requested.
 - After a stop signal no new digest or further digest part is sent; they are sent after the next start.
 - The start of every poll is logged.
+- Image: `RES_OPTIONS="timeout:3 attempts:1"`, so waiting for DNS without a network does not delay the stop for 20 s.
 
 ## 0.2.3 — 2026-12-28
 
