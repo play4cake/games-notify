@@ -1,4 +1,6 @@
-"""twitch role, no network: game filter, campaign events (new/start/ending), baseline, urgent alerts."""
+"""EN: twitch role, no network: game filter, campaign events (new/start/ending), baseline, urgent alerts.
+RU: Роль twitch, без сети: фильтр игр, события кампаний (new/start/ending), базовая линия, срочные алерты.
+"""
 
 import os
 import tempfile
@@ -77,7 +79,9 @@ class TwitchTest(unittest.TestCase):
         self.assertFalse(self.cfg.wanted({"displayName": "World of Tanks"}))
         with self.assertRaises(ConfigError):
             config.TwitchConfig(dict(ENV, TWITCH_TOKEN=""))
-        self.assertEqual(len(config.TwitchConfig(dict(ENV, TWITCH_GAMES="")).games), 5)  # empty -> 5 DEFAULT_GAMES
+        # EN: empty -> 5 DEFAULT_GAMES
+        # RU: пусто -> 5 игр из DEFAULT_GAMES
+        self.assertEqual(len(config.TwitchConfig(dict(ENV, TWITCH_GAMES="")).games), 5)
         self.assertEqual(config.TwitchConfig(dict(ENV, TWITCH_GAMES="all")).games, {})
 
     def test_lifecycle(self):
@@ -86,7 +90,8 @@ class TwitchTest(unittest.TestCase):
                             camp("b", "ARC Raiders", "UPCOMING", n + 3600, n + 5 * 86400),
                             camp("c", "World of Tanks", "ACTIVE", n - 3600, n + 86400 * 3),
                             camp("d", "Rust", "EXPIRED", n - 9 * 86400, n - 86400)]
-        # first run, announce_existing=1: two "new" for configured games; other games and expired ones are skipped
+        # EN: first run, announce_existing=1: two "new" for configured games; other games and expired ones are skipped
+        # RU: первый запуск, announce_existing=1: две «new» по заданным играм; другие игры и завершённые кампании пропускаются
         self.assertEqual(sources.poll_campaigns(self.cfg, self.st), 2)
         ev = self.st.pending()
         self.assertEqual(sorted(e["grp"] for e in ev), ["ARC Raiders", "Rust"])
@@ -95,15 +100,19 @@ class TwitchTest(unittest.TestCase):
         self.assertIn("Gun &lt;skin&gt; (45 мин)", rust["title"])
         self.assertIn("привязать", rust["title"])
         self.assertIn("dropID=a", rust["url"])
-        # repeat - no events
+        # EN: repeat - no events
+        # RU: повтор - событий нет
         self.assertEqual(sources.poll_campaigns(self.cfg, self.st), 0)
-        # b has started, a is ending soon
+        # EN: b has started, a is ending soon
+        # RU: b началась, a скоро закончится
         FakeClient.camps[0] = camp("a", "Rust", "ACTIVE", n - 3600, n + 3600 * 5)
         FakeClient.camps[1] = camp("b", "ARC Raiders", "ACTIVE", n - 60, n + 5 * 86400)
         self.assertEqual(sources.poll_campaigns(self.cfg, self.st), 2)
         kinds = sorted(e["kind"] for e in self.st.pending())
         self.assertEqual(kinds, ["ending", "new", "new", "start"])
-        self.assertEqual(sources.poll_campaigns(self.cfg, self.st), 0)  # "ending soon" - only once
+        # EN: "ending soon" - only once
+        # RU: «скоро закончится» - только один раз
+        self.assertEqual(sources.poll_campaigns(self.cfg, self.st), 0)
         parts = visord.split(role.header(self.cfg, n), role.build_blocks(self.cfg, self.st.pending()))
         self.assertEqual(len(parts), 1)
         self.assertLess(parts[0][0].index("ARC Raiders"), parts[0][0].index("Rust"))
@@ -122,7 +131,9 @@ class TwitchTest(unittest.TestCase):
         with mock.patch.object(visord, "post", return_value=202) as post:
             self.assertTrue(role.handle_error(self.cfg, self.st, "CAMPAIGNS", exc, metrics, log))
             self.assertTrue(role.handle_error(self.cfg, self.st, "CAMPAIGNS", exc, metrics, log))
-            self.assertEqual(post.call_count, 1)  # second time - within TWITCH_ALERT_REPEAT
+            # EN: second time - within TWITCH_ALERT_REPEAT
+            # RU: второй раз - в пределах TWITCH_ALERT_REPEAT
+            self.assertEqual(post.call_count, 1)
             self.assertEqual(post.call_args.kwargs["level"], "warn")
         self.assertFalse(role.handle_error(self.cfg, self.st, "CAMPAIGNS", TwitchError("http", "x"), metrics, log))
 

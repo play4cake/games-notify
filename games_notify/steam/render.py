@@ -1,6 +1,10 @@
-"""steam role: hourly digest blocks - one per game, games in alphabetical order; inside: build, patches, DLC, prices, news.
+"""EN: steam role: hourly digest blocks - one per game, games in alphabetical order; inside: build, patches, DLC, prices, news.
 
-The digest text is in Russian (as delivered to Telegram)."""
+  The digest text is in Russian (as delivered to Telegram).
+RU: Роль steam: блоки ежечасной сводки - по одному на игру, игры по алфавиту; внутри: билд, патчи, DLC, цены, новости.
+
+  Текст сводки на русском (в таком виде приходит в Telegram).
+"""
 
 import html
 
@@ -22,7 +26,9 @@ def _line(ev):
 
 
 def build_blocks(cfg, events):
-    """-> [(html block, [event ids])], games in alphabetical order."""
+    """EN: -> [(html block, [event ids])], games in alphabetical order.
+    RU: -> [(html-блок, [id событий])], игры по алфавиту.
+    """
     by_app = {}
     for ev in events:
         by_app.setdefault(int(ev["grp"]), []).append(ev)

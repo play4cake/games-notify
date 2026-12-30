@@ -1,13 +1,23 @@
-"""steam role. Sources are official Steam data only. SteamDB is linked to but never queried: it has no API
-and its FAQ forbids scraping; the same data is taken directly from Steam.
+"""EN: steam role. Sources are official Steam data only. SteamDB is linked to but never queried: it has no API
+  and its FAQ forbids scraping; the same data is taken directly from Steam.
 
-  BUILDS - PICS through the official steamcmd (anonymous login): buildid and update time of branches.
-  NEWS   - Steam Web API ISteamNews/GetNewsForApp (no key needed): patch notes, announcements, events.
-  PRICES - store.steampowered.com/api/appdetails, price_overview filter, in batches.
-  DLC    - the same appdetails, full, per game: the dlc list; a new DLC gets a separate request for its name and price.
+    BUILDS - PICS through the official steamcmd (anonymous login): buildid and update time of branches.
+    NEWS   - Steam Web API ISteamNews/GetNewsForApp (no key needed): patch notes, announcements, events.
+    PRICES - store.steampowered.com/api/appdetails, price_overview filter, in batches.
+    DLC    - the same appdetails, full, per game: the dlc list; a new DLC gets a separate request for its name and price.
 
-Each poll_*(cfg, st) function creates events in st and returns their count.
-The event title is stored as safe HTML for Telegram (the text is Russian).
+  Each poll_*(cfg, st) function creates events in st and returns their count.
+  The event title is stored as safe HTML for Telegram (the text is Russian).
+RU: Роль steam. Источники - только официальные данные Steam. На SteamDB даются ссылки, но запросов к нему нет: у него
+  нет API, а FAQ запрещает скрапинг; те же данные берутся напрямую у Steam.
+
+    BUILDS - PICS через официальный steamcmd (анонимный вход): buildid и время обновления веток.
+    NEWS   - Steam Web API ISteamNews/GetNewsForApp (ключ не нужен): патчноуты, анонсы, события.
+    PRICES - store.steampowered.com/api/appdetails, фильтр price_overview, пачками.
+    DLC    - тот же appdetails, целиком, по одной игре: список dlc; для нового DLC - отдельный запрос имени и цены.
+
+  Каждая функция poll_*(cfg, st) создаёт события в st и возвращает их число.
+  Заголовок события хранится как безопасный HTML для Telegram (текст на русском).
 """
 
 import html
@@ -29,12 +39,14 @@ log = logging.getLogger("steam")
 
 NEWS_URL = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=%d&count=10&maxlength=300&format=json"
 STORE_URL = "https://store.steampowered.com/api/appdetails?"
-# Patch-note keywords in news titles (English and Russian, since STEAM_LANG may be russian).
+# EN: Patch-note keywords in news titles (English and Russian, since STEAM_LANG may be russian).
+# RU: Слова-признаки патчноутов в заголовках новостей (английские и русские, ведь STEAM_LANG может быть russian).
 PATCH_RE = re.compile(r"\b(patch|hotfix|update|changelog|обновлен|патч|исправлен)", re.I)
 
 
 def steamdb_link(appid, page="patchnotes/"):
-    # Only a link for humans; SteamDB itself is never requested.
+    # EN: Only a link for humans; SteamDB itself is never requested.
+    # RU: Только ссылка для человека; сам SteamDB никогда не запрашивается.
     return "https://steamdb.info/app/%d/%s" % (appid, page)
 
 
@@ -42,22 +54,32 @@ def store_link(appid):
     return "https://store.steampowered.com/app/%d/" % appid
 
 
-# ---------- BUILDS ----------
+# ---------- BUILDS · билды ----------
 
 SEED_DIR = "/opt/steamcmd"
-STOP_GRACE = 5  # seconds between SIGTERM and SIGKILL for steamcmd when the container stops
+# EN: seconds between SIGTERM and SIGKILL for steamcmd when the container stops
+# RU: секунд между SIGTERM и SIGKILL для steamcmd при остановке контейнера
+STOP_GRACE = 5
 
-# `podman stop` / `docker stop` send SIGTERM to PID 1 (python) only. A running steamcmd (1-3 min every 15 min)
-# never got the signal, python kept waiting for it, and the container was SIGKILLed after the stop timeout -
-# in the middle of steamcmd's work, sometimes in the middle of its self-update in /data/steamcmd.
-# Now steamcmd runs in its own process group (steamcmd.sh is a bash wrapper, the real binary is its child) and
-# stop_steamcmd() sends SIGTERM to the whole group, then SIGKILL after STOP_GRACE seconds. The poll then ends
-# with Interrupted instead of a source error.
+# EN: `podman stop` / `docker stop` send SIGTERM to PID 1 (python) only. A running steamcmd (1-3 min every 15 min)
+#   never got the signal, python kept waiting for it, and the container was SIGKILLed after the stop timeout -
+#   in the middle of steamcmd's work, sometimes in the middle of its self-update in /data/steamcmd.
+#   Now steamcmd runs in its own process group (steamcmd.sh is a bash wrapper, the real binary is its child) and
+#   stop_steamcmd() sends SIGTERM to the whole group, then SIGKILL after STOP_GRACE seconds. The poll then ends
+#   with Interrupted instead of a source error.
+# RU: `podman stop` / `docker stop` шлют SIGTERM только PID 1 (python). Работающий steamcmd (1-3 мин каждые 15 мин)
+#   сигнала не получал, python продолжал его ждать, и после времени на остановку контейнер получал SIGKILL -
+#   посреди работы steamcmd, иногда посреди его самообновления в /data/steamcmd.
+#   Теперь steamcmd работает в своей группе процессов (steamcmd.sh - обёртка на bash, сам бинарник - её потомок), а
+#   stop_steamcmd() шлёт SIGTERM всей группе, затем SIGKILL через STOP_GRACE секунд. Опрос тогда кончается
+#   Interrupted, а не ошибкой источника.
 _proc = {"p": None, "stopping": False}
 
 
 def stop_steamcmd(grace=STOP_GRACE):
-    """Called from the SIGTERM/SIGINT handler. Does not block: SIGKILL after `grace` s runs in a thread."""
+    """EN: Called from the SIGTERM/SIGINT handler. Does not block: SIGKILL after `grace` s runs in a thread.
+    RU: Вызывается из обработчика SIGTERM/SIGINT. Не блокирует: SIGKILL через `grace` с идёт в отдельном потоке.
+    """
     _proc["stopping"] = True
     p = _proc["p"]
     if p is None or p.poll() is not None:
@@ -83,9 +105,12 @@ def _signal_group(p, sig):
 
 
 def _steamcmd_ok(path):
-    # A complete install: the script and the 32-bit binary exist and are not empty. A SIGKILL in the middle of
-    # a self-update could leave it broken - then the seed from the image is copied again and steamcmd
-    # updates itself from there.
+    # EN: A complete install: the script and the 32-bit binary exist and are not empty. A SIGKILL in the middle of
+    #   a self-update could leave it broken - then the seed from the image is copied again and steamcmd
+    #   updates itself from there.
+    # RU: Целая установка: скрипт и 32-битный бинарник есть и не пустые. SIGKILL посреди самообновления
+    #   мог её испортить - тогда «семя» из образа копируется заново, и steamcmd
+    #   обновляет себя уже оттуда.
     d = os.path.dirname(path)
     return all(os.path.isfile(f) and os.path.getsize(f) > 0 for f in (path, os.path.join(d, "linux32", "steamcmd")))
 
@@ -101,9 +126,11 @@ def _ensure_steamcmd(cfg):
 
 
 def _run_steamcmd(cfg, appids):
-    # steamcmd updates itself next to its script, so it lives in /data (copied from the image on first run).
+    # EN: steamcmd updates itself next to its script, so it lives in /data (copied from the image on first run).
+    # RU: steamcmd обновляет себя рядом со своим скриптом, поэтому живёт в /data (копируется из образа при первом запуске).
     _ensure_steamcmd(cfg)
-    # Known steamcmd issue: app_info_print returns a stale cache. Remove appinfo.vdf before every run.
+    # EN: Known steamcmd issue: app_info_print returns a stale cache. Remove appinfo.vdf before every run.
+    # RU: Известная проблема steamcmd: app_info_print отдаёт устаревший кэш. Перед каждым запуском удаляем appinfo.vdf.
     home = os.environ.get("HOME", cfg.data_dir)
     for cache in (os.path.join(home, "Steam/appcache/appinfo.vdf"),
                   os.path.join(os.path.dirname(cfg.steamcmd), "appcache/appinfo.vdf")):
@@ -119,7 +146,9 @@ def _run_steamcmd(cfg, appids):
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
                          start_new_session=True)
     _proc["p"] = p
-    if _proc["stopping"]:  # the signal arrived between Popen and the line above
+    # EN: the signal arrived between Popen and the line above
+    # RU: сигнал пришёл между Popen и строкой выше
+    if _proc["stopping"]:
         stop_steamcmd()
     try:
         out, _ = p.communicate(timeout=cfg.steamcmd_timeout)
@@ -153,7 +182,7 @@ def poll_builds(cfg, st):
         old = st.get(key)
         st.put(key, now)
         if old is None:
-            continue  # baseline
+            continue  # baseline · базовая линия
         for branch, info in now.items():
             prev = (old.get(branch) or {}).get("buildid")
             if prev and prev != info["buildid"]:
@@ -164,7 +193,7 @@ def poll_builds(cfg, st):
     return n
 
 
-# ---------- NEWS ----------
+# ---------- NEWS · новости ----------
 
 def _news_kind(item):
     tags = item.get("tags") or []
@@ -198,7 +227,7 @@ def poll_news(cfg, st):
     return n
 
 
-# ---------- PRICES ----------
+# ---------- PRICES · цены ----------
 
 def _store(cfg, appids, filters=None):
     q = {"appids": ",".join(map(str, appids)), "cc": cfg.steam_cc, "l": cfg.steam_lang}
@@ -210,7 +239,9 @@ def _store(cfg, appids, filters=None):
 
 
 def _price_events(cfg, st, appid, old, new):
-    """Compare price_overview and create events. old/new: dict or None (free / not for sale)."""
+    """EN: Compare price_overview and create events. old/new: dict or None (free / not for sale).
+    RU: Сравнить price_overview и создать события. old/new: dict или None (бесплатная / не продаётся).
+    """
     if old is None or new is None or old.get("currency") != new.get("currency"):
         return 0
     od, nd = old.get("discount_percent", 0), new.get("discount_percent", 0)
@@ -234,7 +265,8 @@ def poll_prices(cfg, st):
     n = 0
     missing = []
     appids = cfg.kind_apps["PRICES"]
-    # With filters=price_overview the store accepts several appids at once; batches of 25.
+    # EN: With filters=price_overview the store accepts several appids at once; batches of 25.
+    # RU: С filters=price_overview магазин принимает сразу несколько appid; пачки по 25.
     for i in range(0, len(appids), 25):
         chunk = appids[i:i + 25]
         data = _store(cfg, chunk, "price_overview")
@@ -244,13 +276,16 @@ def poll_prices(cfg, st):
                 missing.append(appid)
                 continue
             d = entry.get("data")
-            new = d.get("price_overview") if isinstance(d, dict) else None  # free games: data = []
+            # EN: free games: data = []
+            # RU: бесплатные игры: data = []
+            new = d.get("price_overview") if isinstance(d, dict) else None
             key = "price:%d" % appid
             known = st.get(key)
             st.put(key, {"p": new})
             if known is not None:
                 n += _price_events(cfg, st, appid, known.get("p"), new)
-    # The store does not sell the game in this region (STEAM_CC): logged only when the list changes.
+    # EN: The store does not sell the game in this region (STEAM_CC): logged only when the list changes.
+    # RU: Магазин не продаёт игру в этом регионе (STEAM_CC): в лог только при изменении списка.
     if sorted(missing) != (st.get("prices:missing") or []):
         st.put("prices:missing", sorted(missing))
         if missing:
@@ -259,7 +294,7 @@ def poll_prices(cfg, st):
     return n
 
 
-# ---------- DLC ----------
+# ---------- DLC · дополнения ----------
 
 def poll_dlc(cfg, st):
     n = 0
@@ -275,12 +310,14 @@ def poll_dlc(cfg, st):
         known = st.get(key)
         st.put(key, {"dlc": dlc})
         if known is None:
-            continue  # baseline
+            continue  # baseline · базовая линия
         for dlc_id in sorted(set(dlc) - set(known.get("dlc") or [])):
             try:
                 info = (_store(cfg, [dlc_id]).get(str(dlc_id)) or {}).get("data")
             except Interrupted:
-                st.put(key, known)  # stopped before the event: restore the old list or the new DLC is lost
+                # EN: stopped before the event: restore the old list or the new DLC is lost
+                # RU: остановка до события: вернуть старый список, иначе новое DLC потеряется
+                st.put(key, known)
                 raise
             info = info if isinstance(info, dict) else {}
             name = info.get("name") or "DLC %d" % dlc_id

@@ -1,6 +1,10 @@
-"""twitch role for the shared main loop (__main__.py): digest by game + urgent alerts that bypass the digest.
+"""EN: twitch role for the shared main loop (__main__.py): digest by game + urgent alerts that bypass the digest.
 
-Digest and alert texts are in Russian (as delivered to Telegram)."""
+  Digest and alert texts are in Russian (as delivered to Telegram).
+RU: Роль twitch для общего главного цикла (__main__.py): сводка по играм + срочные алерты мимо сводки.
+
+  Тексты сводки и алертов на русском (в таком виде приходят в Telegram).
+"""
 
 import html
 import time
@@ -13,8 +17,10 @@ from .sources import POLLERS
 ICON = {"new": "🎁", "start": "▶️", "ending": "⏳"}
 ORDER = ["new", "start", "ending"]
 
-# Urgent alert texts (Russian). auth: "the Twitch token is no longer accepted, get a new one and restart";
-# hash: "Twitch changed the Drops query hash, update TWITCH_HASH_*"; integrity: "Twitch requires browser verification".
+# EN: Urgent alert texts (Russian). auth: "the Twitch token is no longer accepted, get a new one and restart";
+#   hash: "Twitch changed the Drops query hash, update TWITCH_HASH_*"; integrity: "Twitch requires browser verification".
+# RU: Тексты срочных алертов (на русском). auth: «Twitch больше не принимает токен, получите новый и перезапустите»;
+#   hash: «Twitch сменил хэш запроса Drops, обновите TWITCH_HASH_*»; integrity: «Twitch требует проверку браузера».
 ALERT_TEXT = {
     "auth": "токен Twitch больше не принимается. Нужен новый токен Android-клиента "
             "(README games-notify, раздел «Токен Twitch»): обновить TWITCH_TOKEN в twitch.env и перезапустить контейнер.",
@@ -40,7 +46,8 @@ def build_blocks(cfg, events):
     out = []
     for game, evs in by_game.items():
         evs.sort(key=lambda e: (ORDER.index(e["kind"]) if e["kind"] in ORDER else 99, e["id"]))
-        # No category link: guessing the slug from the name is unreliable ("Hunt: Showdown 1896"); the campaign link is enough.
+        # EN: No category link: guessing the slug from the name is unreliable ("Hunt: Showdown 1896"); the campaign link is enough.
+        # RU: Ссылки на категорию нет: угадывать slug по названию ненадёжно ("Hunt: Showdown 1896"); хватает ссылки на кампанию.
         lines = ["<b>%s</b>" % html.escape(game, quote=False)]
         for e in evs:
             lines.append('%s %s · <a href="%s">кампания</a>' % (ICON.get(e["kind"], "•"), e["title"],
@@ -51,7 +58,9 @@ def build_blocks(cfg, events):
 
 
 def handle_error(cfg, st, source, exc, metrics, log):
-    """Urgent problem (token, API change) - sent to the gateway right away, bypassing the digest, at most once per TWITCH_ALERT_REPEAT."""
+    """EN: Urgent problem (token, API change) - sent to the gateway right away, bypassing the digest, at most once per TWITCH_ALERT_REPEAT.
+    RU: Срочная проблема (токен, смена API) - уходит в шлюз сразу, мимо сводки, не чаще раза за TWITCH_ALERT_REPEAT.
+    """
     if not isinstance(exc, TwitchError) or exc.code not in ALERT_TEXT:
         return False
     key = "twitch:alert:" + exc.code
@@ -74,12 +83,16 @@ def describe(cfg):
 
 
 def tracked(cfg):
-    """Coverage for the games_notify_tracked metric (0 = no filter, all games)."""
+    """EN: Coverage for the games_notify_tracked metric (0 = no filter, all games).
+    RU: Охват для метрики games_notify_tracked (0 = фильтра нет, все игры).
+    """
     return {"games": len(cfg.games)}
 
 
 def sample_events(cfg):
-    """send-test: new campaign, start, "ending soon" (using Rust as an example; Russian text like real events)."""
+    """EN: send-test: new campaign, start, "ending soon" (using Rust as an example; Russian text like real events).
+    RU: send-test: новая кампания, старт, «скоро закончится» (на примере Rust; текст на русском, как у настоящих событий).
+    """
     link = "https://www.twitch.tv/drops/campaigns"
     new = ("<b>Rust Drops #99 (пример)</b> — идёт, пн 05.01 21:00 – пн 12.01 21:00\n"
            "   награды: Hoodie (2 ч); Garage Door (4 ч)\n"

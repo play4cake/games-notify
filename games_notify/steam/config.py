@@ -1,9 +1,15 @@
-"""steam role (steamdb-updates-notify): settings from steam.env.
+"""EN: steam role (steamdb-updates-notify): settings from steam.env.
 
-The game list and each event kind are configured with separate variables:
-  STEAM_APPS / STEAM_APPS_<GROUP> = 892970=Valheim,730=Counter-Strike 2,... - all are merged into one list;
-  <KIND>_APPS = all | none | a list of appids and/or @GROUP.
-Kinds: BUILDS (branch builds), NEWS (patch notes, announcements, events), PRICES (prices and discounts), DLC (new DLC).
+  The game list and each event kind are configured with separate variables:
+    STEAM_APPS / STEAM_APPS_<GROUP> = 892970=Valheim,730=Counter-Strike 2,... - all are merged into one list;
+    <KIND>_APPS = all | none | a list of appids and/or @GROUP.
+  Kinds: BUILDS (branch builds), NEWS (patch notes, announcements, events), PRICES (prices and discounts), DLC (new DLC).
+RU: Роль steam (steamdb-updates-notify): настройки из steam.env.
+
+  Список игр и каждый вид событий настраиваются отдельными переменными:
+    STEAM_APPS / STEAM_APPS_<ГРУППА> = 892970=Valheim,730=Counter-Strike 2,... - все складываются в один список;
+    <ВИД>_APPS = all | none | список appid и/или @ГРУППА.
+  Виды: BUILDS (билды веток), NEWS (патчноуты, анонсы, события), PRICES (цены и скидки), DLC (новые DLC).
 """
 
 import os
@@ -14,7 +20,9 @@ KINDS = ("BUILDS", "NEWS", "PRICES", "DLC")
 
 
 def parse_apps(raw):
-    """'892970=Valheim, 252490=Rust, 730' -> {892970: 'Valheim', 252490: 'Rust', 730: ''} (order is preserved)."""
+    """EN: '892970=Valheim, 252490=Rust, 730' -> {892970: 'Valheim', 252490: 'Rust', 730: ''} (order is preserved).
+    RU: '892970=Valheim, 252490=Rust, 730' -> {892970: 'Valheim', 252490: 'Rust', 730: ''} (порядок сохраняется).
+    """
     apps = {}
     for item in items(raw):
         key, _, name = item.partition("=")
@@ -61,11 +69,14 @@ class SteamConfig(BaseConfig):
             raise ConfigError("nothing to track: STEAM_APPS is empty or all *_APPS=none")
 
         self.builds_branches = items(os.environ.get("BUILDS_BRANCHES", "public")) or ["public"]
-        # steam_community_announcements = official developer posts. Empty = press feeds too (noisy).
+        # EN: steam_community_announcements = official developer posts. Empty = press feeds too (noisy).
+        # RU: steam_community_announcements = официальные посты разработчика. Пусто = ещё и ленты прессы (шумно).
         self.news_feeds = set(items(os.environ.get("NEWS_FEEDS", "steam_community_announcements")))
         self.news_max_age = env_int("NEWS_MAX_AGE", 172800, 3600)
-        # Store region code (country): it defines the price currency and which games are sold.
-        # am = Armenia, one of the "CIS - U.S. Dollar" store regions (prices in USD); use e.g. us, de, gb for others.
+        # EN: Store region code (country): it defines the price currency and which games are sold.
+        #   am = Armenia, one of the "CIS - U.S. Dollar" store regions (prices in USD); use e.g. us, de, gb for others.
+        # RU: Код региона магазина (страна): от него зависят валюта цен и то, какие игры продаются.
+        #   am = Армения, один из регионов магазина «CIS - U.S. Dollar» (цены в USD); для других - например us, de, gb.
         self.steam_cc = os.environ.get("STEAM_CC", "am").strip() or "am"
         self.steam_lang = os.environ.get("STEAM_LANG", "russian").strip() or "russian"
         self.min_discount = env_int("PRICE_MIN_DISCOUNT", 1, 1)
@@ -93,4 +104,4 @@ class SteamConfig(BaseConfig):
         return self.apps.get(int(appid)) or str(appid)
 
     def stale_after(self):
-        return self.steamcmd_timeout + 180  # the longest step is steamcmd
+        return self.steamcmd_timeout + 180  # the longest step is steamcmd · самый долгий шаг - steamcmd

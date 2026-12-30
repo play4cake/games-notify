@@ -1,7 +1,11 @@
-"""Shared role settings and environment variable parsing.
+"""EN: Shared role settings and environment variable parsing.
 
-The alert gateway key (TV_TOKEN) and address (TV_URL) usually come from a separate env file
-(e.g. /opt/games-notify/env/visord.env passed with --env-file), so the key is not mixed with the role settings.
+  The alert gateway key (TV_TOKEN) and address (TV_URL) usually come from a separate env file
+  (e.g. /opt/games-notify/env/visord.env passed with --env-file), so the key is not mixed with the role settings.
+RU: Общие настройки ролей и разбор переменных окружения.
+
+  Ключ шлюза алертов (TV_TOKEN) и адрес (TV_URL) обычно берутся из отдельного env-файла
+  (например /opt/games-notify/env/visord.env через --env-file), чтобы ключ не смешивался с настройками роли.
 """
 
 import os
@@ -13,7 +17,9 @@ class ConfigError(ValueError):
 
 
 class Interrupted(Exception):
-    """A poll was cut short by a stop signal (SIGTERM/SIGINT): not a source failure, not counted as an error."""
+    """EN: A poll was cut short by a stop signal (SIGTERM/SIGINT): not a source failure, not counted as an error.
+    RU: Опрос прерван сигналом остановки (SIGTERM/SIGINT): не сбой источника, ошибкой не считается.
+    """
 
 
 def items(raw, sep=","):
@@ -48,10 +54,15 @@ class BaseConfig:
             os.environ.update(env)
         self.tv_url = os.environ.get("TV_URL", "http://alert-gateway:9890").rstrip("/")
         self.tv_token = os.environ.get("TV_TOKEN", "").strip()
-        self.tv_silent = env_bool("TV_SILENT", True)  # the hourly digest is sent without sound
-        self.dry_run = env_bool("DRY_RUN", False)  # digest only to the log, nothing is sent to the gateway
+        # EN: the hourly digest is sent without sound
+        # RU: ежечасная сводка без звука
+        self.tv_silent = env_bool("TV_SILENT", True)
+        # EN: digest only to the log, nothing is sent to the gateway
+        # RU: сводка только в лог, в шлюз ничего не уходит
+        self.dry_run = env_bool("DRY_RUN", False)
         self.digest_interval = env_int("DIGEST_INTERVAL", 3600, 300)
-        # Time zone for timestamps in messages, hours from UTC (default GMT+4).
+        # EN: Time zone for timestamps in messages, hours from UTC (default GMT+4).
+        # RU: Часовой пояс времени в сообщениях, часов от UTC (по умолчанию GMT+4).
         self.utc_offset = env_int("DISPLAY_UTC_OFFSET", 4, -12)
         self.data_dir = os.environ.get("DATA_DIR", "/data")
         self.port = env_int("METRICS_PORT", self.DEFAULT_PORT, 1)
@@ -59,7 +70,8 @@ class BaseConfig:
             raise ConfigError("TV_TOKEN is empty (alert gateway client key) - or set DRY_RUN=1")
 
     def fmt_time(self, ts, with_day=True):
-        # Telegram messages are in Russian, hence Russian weekday abbreviations.
+        # EN: Telegram messages are in Russian, hence Russian weekday abbreviations.
+        # RU: Сообщения в Telegram на русском, поэтому и сокращения дней недели русские.
         t = time.gmtime(ts + self.utc_offset * 3600)
         days = ("пн", "вт", "ср", "чт", "пт", "сб", "вс")
         s = time.strftime("%d.%m %H:%M", t)

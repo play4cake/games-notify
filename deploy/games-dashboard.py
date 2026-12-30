@@ -1,21 +1,36 @@
 #!/usr/bin/env python3
-"""Generate the Grafana dashboard "games-notify · Steam & Twitch" and upload it through the Grafana HTTP API.
+"""EN: Generate the Grafana dashboard "games-notify · Steam & Twitch" and upload it through the Grafana HTTP API.
 
-Data source: Prometheus scraping the games-notify containers, e.g.
-  job games-notify-steam  -> <steam container>:9893/metrics
-  job games-notify-twitch -> <twitch container>:9894/metrics
-Uses the 0.2.2+ metrics: events for 24 h / 7 d by kind and game, poll duration, digests, coverage.
-Re-running overwrites the dashboard (same uid).
+  Data source: Prometheus scraping the games-notify containers, e.g.
+    job games-notify-steam  -> <steam container>:9893/metrics
+    job games-notify-twitch -> <twitch container>:9894/metrics
+  Uses the 0.2.2+ metrics: events for 24 h / 7 d by kind and game, poll duration, digests, coverage.
+  Re-running overwrites the dashboard (same uid).
 
-Usage:
-  python3 games-dashboard.py --print                          only print the dashboard JSON
-  GRAFANA_TOKEN=... python3 games-dashboard.py                create/update the dashboard
-  GRAFANA_TOKEN=... python3 games-dashboard.py --check        run every panel query through the Prometheus datasource
+  Usage:
+    python3 games-dashboard.py --print                          only print the dashboard JSON
+    GRAFANA_TOKEN=... python3 games-dashboard.py                create/update the dashboard
+    GRAFANA_TOKEN=... python3 games-dashboard.py --check        run every panel query through the Prometheus datasource
 
-The Grafana token (service account, Editor role) is read from the GRAFANA_TOKEN environment variable,
-or from a file given with --token-file (either the bare token or a line TOKEN=...).
+  The Grafana token (service account, Editor role) is read from the GRAFANA_TOKEN environment variable,
+  or from a file given with --token-file (either the bare token or a line TOKEN=...).
+RU: Собирает дашборд Grafana "games-notify · Steam & Twitch" и загружает его через HTTP API Grafana.
+
+  Источник данных: Prometheus, который опрашивает контейнеры games-notify, например:
+    job games-notify-steam  -> <контейнер steam>:9893/metrics
+    job games-notify-twitch -> <контейнер twitch>:9894/metrics
+  Использует метрики версии 0.2.2 и новее: события за 24 ч / 7 дн по видам и играм, длительность опроса, сводки, охват.
+  Повторный запуск перезаписывает дашборд (тот же uid).
+
+  Использование:
+    python3 games-dashboard.py --print                          только вывести JSON дашборда
+    GRAFANA_TOKEN=... python3 games-dashboard.py                создать/обновить дашборд
+    GRAFANA_TOKEN=... python3 games-dashboard.py --check        выполнить запрос каждой панели через источник Prometheus
+
+  Токен Grafana (сервисный аккаунт, роль Editor) берётся из переменной окружения GRAFANA_TOKEN
+  или из файла, заданного через --token-file (сам токен или строка TOKEN=...).
 """
-# ruff: noqa: E501 - long lines here are Grafana JSON literals, wrapping them hurts readability
+# ruff: noqa: E501 - long Grafana JSON literals, wrapping them reads worse · длинные JSON Grafana, с переносами хуже
 import argparse
 import json
 import os
@@ -71,13 +86,15 @@ def call(path, body=None, method=None):
         sys.exit(f"ERROR {path}: {e.reason}")
 
 
-# Palette: Steam blue and Twitch purple identify "who"; green/orange/red are used for state only.
+# EN: Palette: Steam blue and Twitch purple identify "who"; green/orange/red are used for state only.
+# RU: Палитра: синий Steam и фиолетовый Twitch показывают, «кто это»; зелёный/оранжевый/красный - только состояние.
 STEAM, TWITCH = "#66C0F4", "#9146FF"
 GREEN, RED, ORANGE, YELLOW, GREY = "#56A64B", "#E02F44", "#FF9830", "#F2CC0C", "#8E8E8E"
 ids = iter(range(1, 1000))
 STEAM_JOB, TWITCH_JOB = f'job="{args.steam_job}"', f'job="{args.twitch_job}"'
 
-# event kind -> (label, colour); same icons as in the Telegram digest
+# EN: event kind -> (label, colour); same icons as in the Telegram digest
+# RU: вид события -> (подпись, цвет); те же значки, что в сводке Telegram
 KINDS = {
     "build": ("🔧 builds", "#5794F2"), "patch": ("📝 patch notes", "#73BF69"), "news": ("📰 announcements", "#B877D9"),
     "dlc": ("🧩 DLC", "#FADE2A"), "discount": ("💸 discounts", "#FF9830"), "discount_end": ("⌛ discount ended", "#C4A76B"),
@@ -99,7 +116,9 @@ def tgt(expr, legend="", ref="A", instant=False, fmt=None):
 
 
 def named(mapping):
-    """override: series/field by name -> label and colour (for event kinds and sources)."""
+    """EN: override: series/field by name -> label and colour (for event kinds and sources).
+    RU: override: ряд/поле по имени -> подпись и цвет (для видов событий и источников).
+    """
     return [{"matcher": {"id": "byName", "options": k},
              "properties": [{"id": "displayName", "value": label}, {"id": "color", "value": {"mode": "fixed", "fixedColor": color}}]}
             for k, (label, color) in mapping.items()]
