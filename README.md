@@ -38,7 +38,7 @@ Game notifications for Telegram: Steam game changes (builds, patch notes, announ
 - [Tests](#en-tests)
 - [License](#en-license)
 
-> The Telegram message text (digests and alerts) is in Russian. Code, logs and documentation are in English.
+> The Telegram messages (digests and alerts) are in Russian. Code and logs are in English.
 
 <a id="en-roles"></a>
 
@@ -114,7 +114,7 @@ The token must be issued to the same client ID as `TWITCH_CLIENT_ID` (by default
    `https://www.twitch.tv/login?client_id=kd1unb4b3q4t58fwlpcbzcbnm76a8fp&redirect_params=client_id%3Dkd1unb4b3q4t58fwlpcbzcbnm76a8fp%26redirect_uri%3Dhttps%253A%252F%252Fwww.twitch.tv%252F%26response_type%3Dtoken`
 3. After the redirect, copy the value after `#access_token=` from the address bar.
 4. Put it into `twitch.env` as `TWITCH_TOKEN=...` (mode 600, never commit it).
-5. Do not click "Log out" in that window — logging out revokes the token. Just close the window.
+5. Do not click "Log out" in that window: logging out revokes the token. Just close the window.
 
 <a id="en-behaviour"></a>
 
@@ -141,7 +141,7 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 | Variable | Default | Meaning |
 |---|---|---|
 | `TV_URL` | `http://alert-gateway:9890` | alert gateway base URL |
-| `TV_TOKEN` | — | gateway client key (required unless `DRY_RUN=1`) |
+| `TV_TOKEN` | – | gateway client key (required unless `DRY_RUN=1`) |
 | `TV_SILENT` | `1` | send the digest without sound |
 | `DRY_RUN` | `0` | `1` = print the digest to the log only |
 | `DIGEST_INTERVAL` | `3600` | digest interval, seconds (min 300), aligned to the interval |
@@ -153,7 +153,7 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `STEAM_APPS`, `STEAM_APPS_<GROUP>` | — | `appid=Name` list, comma separated; all lists are merged |
+| `STEAM_APPS`, `STEAM_APPS_<GROUP>` | – | `appid=Name` list, comma separated; all lists are merged |
 | `BUILDS_APPS`, `NEWS_APPS`, `PRICES_APPS`, `DLC_APPS` | `all` | `all` / `none` / list of appids and `@GROUP` |
 | `BUILDS_BRANCHES` | `public` | branches to watch (password-protected ones are skipped) |
 | `NEWS_FEEDS` | `steam_community_announcements` | news feeds; empty = all feeds including press |
@@ -171,7 +171,7 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `TWITCH_TOKEN` | — | Android client access token (required) |
+| `TWITCH_TOKEN` | – | Android client access token (required) |
 | `TWITCH_GAMES` | built-in list | Twitch category names; `all` = every campaign |
 | `TWITCH_INTERVAL` | `1800` | poll interval, seconds (min 600) |
 | `TWITCH_ENDING_SOON` | `86400` | "ending soon" threshold, seconds |
@@ -186,15 +186,29 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 
 No PyPI dependencies; unit tests run during the build.
 
+With Podman:
+
 ```bash
-podman build --format docker -t games-notify:0.2.4 .   # --format docker keeps HEALTHCHECK
+podman build --format docker -t games-notify:0.2.4 .
+```
+
+`--format docker` keeps the `HEALTHCHECK` of the image. The default format of Podman drops it.
+
+With Docker:
+
+```bash
 docker build -t games-notify:0.2.4 .
 ```
 
-Or use the prebuilt image from GitHub Container Registry (built by the release workflow, with a signed build provenance attestation):
+Or use the ready image from GitHub Container Registry. The tag `:latest` works too:
 
 ```bash
-podman pull ghcr.io/play4cake/games-notify:0.2.4     # or :latest
+podman pull ghcr.io/play4cake/games-notify:0.2.4
+```
+
+The release workflow builds it and adds a signed build provenance attestation. Check it with GitHub CLI:
+
+```bash
 gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/games-notify
 ```
 
@@ -213,8 +227,11 @@ The data directory must be writable by UID 65534 (with rootless podman: `podman 
 
 ```bash
 install -d -m 700 -o 65534 -g 65534 /opt/games-notify/data/steam /opt/games-notify/data/twitch
+```
 
-# steam role
+The steam role:
+
+```bash
 podman run -d --name games-notify-steam \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   --user 65534:65534 --memory 512m \
@@ -222,8 +239,11 @@ podman run -d --name games-notify-steam \
   -v /opt/games-notify/data/steam:/data:Z \
   -p 127.0.0.1:9893:9893 \
   games-notify:0.2.4 steam run
+```
 
-# twitch role (twitch.env sets METRICS_PORT=9894)
+The twitch role, `METRICS_PORT=9894` is set in `twitch.env`:
+
+```bash
 podman run -d --name games-notify-twitch \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   --user 65534:65534 --memory 128m \
@@ -233,7 +253,7 @@ podman run -d --name games-notify-twitch \
   games-notify:0.2.4 twitch run
 ```
 
-`docker run` takes the same options (drop `:Z` if SELinux is not used). `/metrics` and `/healthz` have no authentication — publish them only on a loopback or internal address. The image healthcheck queries `/healthz`.
+`docker run` takes the same options (drop `:Z` if SELinux is not used). `/metrics` and `/healthz` have no authentication, so publish them only on a loopback or internal address. The image healthcheck queries `/healthz`.
 
 Quick test without a gateway: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.4 steam send-test`.
 
@@ -265,7 +285,7 @@ Content-Type: application/json
 - `dedup` / `dedup_ttl` (optional) are idempotency hints: a resend with the same key within the TTL should be ignored.
 - Response: `200`/`202` = accepted; `400`/`413` = rejected (the part is dropped); anything else or a network error = retry at the next digest.
 
-Any endpoint that implements this works — for example a small adapter that forwards `text` to the Telegram Bot API `sendMessage` with `parse_mode=HTML`.
+Any endpoint that implements this works, for example a small adapter that forwards `text` to the Telegram Bot API `sendMessage` with `parse_mode=HTML`.
 
 <a id="en-metrics"></a>
 
@@ -304,11 +324,23 @@ scrape_configs:
 
 <p align="center"><img src="docs/dashboard-sources.png" alt="Close-up of the Sources table: time since the last successful poll, poll duration, successful and failed polls per source, thresholds and default poll intervals" width="100%"><br><sub>Close-up of the "Sources" table: is every source still polling?</sub></p>
 
+Upload the dashboard to Grafana:
+
 ```bash
-python3 deploy/games-dashboard.py --print > games-notify.json        # just the JSON (import it manually)
 GRAFANA_TOKEN=... python3 deploy/games-dashboard.py \
   --grafana-url http://localhost:3000 --datasource-uid prometheus --folder Games
-GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check            # run panel queries through Prometheus
+```
+
+Or write only the JSON to a file and import it by hand:
+
+```bash
+python3 deploy/games-dashboard.py --print > games-notify.json
+```
+
+Run the queries of the panels through Prometheus:
+
+```bash
+GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check
 ```
 
 Options: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (instead of `$GRAFANA_TOKEN`), `--datasource-uid` (`$GRAFANA_DATASOURCE_UID`, default `prometheus`), `--folder`, `--uid`, `--steam-job`, `--twitch-job`, `--utc-offset`. See `--help`.
@@ -318,11 +350,11 @@ Options: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (instead of `$GRAFANA_
 ### Commands
 
 - `python -m games_notify <steam|twitch> [run|once|check-config|send-test]`
-  - `run` (default) — main loop;
-  - `once` — one pass and a digest (use with `DRY_RUN=1`);
-  - `check-config` — validate settings;
-  - `send-test` — a test digest with every notification kind, marked as a test.
-- `python -m games_notify healthcheck` — container healthcheck.
+  - `run` (default): main loop;
+  - `once`: one pass and a digest (use with `DRY_RUN=1`);
+  - `check-config`: validate settings;
+  - `send-test`: a test digest with every notification kind, marked as a test.
+- `python -m games_notify healthcheck`: container healthcheck.
 
 <p align="center"><img src="docs/chat-send-test.png" alt="The send-test digest of the steam role in Telegram: every notification kind for one game, marked as a test" width="600"><br><sub><code>steam send-test</code>: every notification kind in one message (in Russian)</sub></p>
 
@@ -367,13 +399,13 @@ Unit tests need no network access; they also run during the image build.
 - [Тесты](#ru-tests)
 - [Лицензия](#ru-license)
 
-> Текст сообщений в Telegram (сводки и алерты) — на русском. Код, логи и основная документация — на английском.
+> Сообщения в Telegram (сводки и алерты) приходят на русском. Код и логи на английском.
 
 <a id="ru-roles"></a>
 
 ### Роли
 
-Один образ, две роли; каждая роль — в своём контейнере.
+Один образ, две роли; каждая роль работает в своём контейнере.
 
 | Роль | Имя службы (уходит в шлюз) | Порт метрик | Что присылает |
 |---|---|---|---|
@@ -395,7 +427,7 @@ Unit tests need no network access; they also run during the image build.
 | `PRICES` | `store.steampowered.com/api/appdetails?filters=price_overview`, пачками по 25 |
 | `DLC` | `appdetails` по игре, затем по новому DLC |
 
-**Регион магазина.** `STEAM_CC` — двухбуквенный код страны магазина: от него зависят валюта и то, какие игры продаются. По умолчанию `am` (Армения) — один из регионов «CIS - U.S. Dollar», цены в USD. Для других регионов — `us`, `de`, `gb` и т.д. Игры, которых нет в регионе, пишутся в лог.
+**Регион магазина.** `STEAM_CC` задаёт двухбуквенный код страны магазина: от него зависят валюта и то, какие игры продаются. По умолчанию стоит `am` (Армения), один из регионов «CIS - U.S. Dollar», поэтому цены в USD. Для других регионов укажите `us`, `de`, `gb` и т. д. Игры, которых нет в регионе, пишутся в лог.
 
 Первый проход занимает 2–7 минут (steamcmd скачивается и обновляется), дальше быстрее.
 
@@ -436,7 +468,7 @@ Unit tests need no network access; they also run during the image build.
 
 ### Токен Twitch
 
-Токен должен быть выдан тому же client ID, что в `TWITCH_CLIENT_ID` (по умолчанию — публичный client ID официального Android-приложения Twitch, `kd1unb4b3q4t58fwlpcbzcbnm76a8fp`), иначе Twitch ответит 401.
+Токен должен быть выдан тому же client ID, что в `TWITCH_CLIENT_ID` (по умолчанию это публичный client ID официального Android-приложения Twitch, `kd1unb4b3q4t58fwlpcbzcbnm76a8fp`), иначе Twitch ответит 401.
 
 1. Открыть приватное окно браузера и войти на twitch.tv нужным аккаунтом.
 2. В том же окне открыть ссылку:
@@ -449,13 +481,13 @@ Unit tests need no network access; they also run during the image build.
 
 ### Поведение
 
-<p align="center"><img src="docs/architecture.png" alt="Жизнь события: опрос источника, сравнение со снимком в SQLite, очередь, ежечасная сводка, шлюз алертов, Telegram; срочные алерты Twitch идут мимо сводки; ниже — метрики, healthcheck, Prometheus и Grafana" width="100%"><br><sub>Жизнь события — от опроса до сообщения в Telegram — и что мониторится</sub></p>
+<p align="center"><img src="docs/architecture.png" alt="Жизнь события: опрос источника, сравнение со снимком в SQLite, очередь, ежечасная сводка, шлюз алертов, Telegram; срочные алерты Twitch идут мимо сводки; ниже — метрики, healthcheck, Prometheus и Grafana" width="100%"><br><sub>Жизнь события от опроса до сообщения в Telegram и что мониторится (подписи на английском)</sub></p>
 
 - Первый запуск запоминает текущее состояние (базовая линия) и не шлёт новостей и цен. Роль twitch при `TWITCH_ANNOUNCE_EXISTING=1` один раз присылает уже идущие кампании.
-- Сводка уходит в начале часа. Длиннее 3800 символов — части `(1/2)`, `(2/2)` по границам игр.
+- Сводка уходит в начале часа. Если она длиннее 3800 символов, она делится на части `(1/2)`, `(2/2)` по границам игр.
 - Если шлюз недоступен, сводка ждёт следующего часа. Если шлюз отверг часть (HTTP 400/413), она выбрасывается, ошибка пишется в лог и в метрику.
-- Время в сообщениях — по `DISPLAY_UTC_OFFSET` (по умолчанию GMT+4).
-- Состояние — SQLite в `/data/state.sqlite3`; отправленные события и просмотренные новости хранятся 30 дней.
+- Время в сообщениях задаёт `DISPLAY_UTC_OFFSET` (по умолчанию GMT+4).
+- Состояние хранится в SQLite, в `/data/state.sqlite3`; отправленные события и просмотренные новости хранятся 30 дней.
 
 <p align="center"><img src="docs/terminal-logs.png" alt="Логи контейнеров обеих ролей: строка запуска, новые события, сбой опроса с повтором, недоступный шлюз, срочный алерт Twitch" width="100%"><br><sub>Как выглядят логи контейнеров (пример; логи на английском)</sub></p>
 
@@ -463,14 +495,14 @@ Unit tests need no network access; they also run during the image build.
 
 ### Настройки
 
-Все настройки — переменные окружения. Примеры с комментариями — [`steam.env.example`](steam.env.example) и [`twitch.env.example`](twitch.env.example).
+Все настройки задаются переменными окружения. Примеры с комментариями: [`steam.env.example`](steam.env.example) и [`twitch.env.example`](twitch.env.example).
 
 **Общие**
 
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
 | `TV_URL` | `http://alert-gateway:9890` | адрес шлюза алертов |
-| `TV_TOKEN` | — | ключ клиента шлюза (обязателен, если не `DRY_RUN=1`) |
+| `TV_TOKEN` | – | ключ клиента шлюза (обязателен, если не `DRY_RUN=1`) |
 | `TV_SILENT` | `1` | сводка без звука |
 | `DRY_RUN` | `0` | `1` = сводка только в лог |
 | `DIGEST_INTERVAL` | `3600` | период сводки, сек (не меньше 300), выровнен по периоду |
@@ -482,11 +514,11 @@ Unit tests need no network access; they also run during the image build.
 
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
-| `STEAM_APPS`, `STEAM_APPS_<ГРУППА>` | — | список `appid=Название` через запятую; все списки складываются |
+| `STEAM_APPS`, `STEAM_APPS_<ГРУППА>` | – | список `appid=Название` через запятую; все списки складываются |
 | `BUILDS_APPS`, `NEWS_APPS`, `PRICES_APPS`, `DLC_APPS` | `all` | `all` / `none` / список appid и `@ГРУППА` |
 | `BUILDS_BRANCHES` | `public` | ветки для билдов (ветки с паролем пропускаются) |
 | `NEWS_FEEDS` | `steam_community_announcements` | ленты новостей; пусто = все, включая прессу |
-| `NEWS_MAX_AGE` | `172800` | новости старше — пропускать, сек |
+| `NEWS_MAX_AGE` | `172800` | более старые новости пропускать, сек |
 | `STEAM_CC` | `am` | код региона магазина (валюта, доступность) |
 | `STEAM_LANG` | `russian` | язык магазина (названия DLC) |
 | `PRICE_MIN_DISCOUNT` | `1` | минимальная скидка, % |
@@ -500,7 +532,7 @@ Unit tests need no network access; they also run during the image build.
 
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
-| `TWITCH_TOKEN` | — | токен Android-клиента (обязателен) |
+| `TWITCH_TOKEN` | – | токен Android-клиента (обязателен) |
 | `TWITCH_GAMES` | встроенный список | названия категорий Twitch; `all` = все кампании |
 | `TWITCH_INTERVAL` | `1800` | период опроса, сек (не меньше 600) |
 | `TWITCH_ENDING_SOON` | `86400` | порог «заканчивается», сек |
@@ -513,17 +545,31 @@ Unit tests need no network access; they also run during the image build.
 
 ### Сборка
 
-Зависимостей из PyPI нет; юнит-тесты гоняются при сборке.
+Зависимостей из PyPI нет; юнит-тесты идут при сборке.
+
+В Podman:
 
 ```bash
-podman build --format docker -t games-notify:0.2.4 .   # --format docker сохраняет HEALTHCHECK
+podman build --format docker -t games-notify:0.2.4 .
+```
+
+`--format docker` сохраняет `HEALTHCHECK` образа. Формат Podman по умолчанию его отбрасывает.
+
+В Docker:
+
+```bash
 docker build -t games-notify:0.2.4 .
 ```
 
-Или готовый образ из GitHub Container Registry (его собирает workflow релиза, с подписанным подтверждением происхождения сборки):
+Или возьмите готовый образ из GitHub Container Registry. Тег `:latest` тоже есть:
 
 ```bash
-podman pull ghcr.io/play4cake/games-notify:0.2.4     # или :latest
+podman pull ghcr.io/play4cake/games-notify:0.2.4
+```
+
+Его собирает процесс релиза и добавляет подписанную аттестацию сборки. Проверка через GitHub CLI:
+
+```bash
 gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/games-notify
 ```
 
@@ -542,8 +588,11 @@ TV_TOKEN=<ключ клиента>
 
 ```bash
 install -d -m 700 -o 65534 -g 65534 /opt/games-notify/data/steam /opt/games-notify/data/twitch
+```
 
-# роль steam
+Роль steam:
+
+```bash
 podman run -d --name games-notify-steam \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   --user 65534:65534 --memory 512m \
@@ -551,8 +600,11 @@ podman run -d --name games-notify-steam \
   -v /opt/games-notify/data/steam:/data:Z \
   -p 127.0.0.1:9893:9893 \
   games-notify:0.2.4 steam run
+```
 
-# роль twitch (в twitch.env задан METRICS_PORT=9894)
+Роль twitch, в `twitch.env` задан `METRICS_PORT=9894`:
+
+```bash
 podman run -d --name games-notify-twitch \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   --user 65534:65534 --memory 128m \
@@ -562,7 +614,7 @@ podman run -d --name games-notify-twitch \
   games-notify:0.2.4 twitch run
 ```
 
-`docker run` принимает те же параметры (`:Z` убрать, если SELinux нет). У `/metrics` и `/healthz` нет авторизации — публиковать только на loopback или внутреннем адресе. Healthcheck образа опрашивает `/healthz`.
+`docker run` принимает те же параметры (`:Z` убрать, если SELinux нет). У `/metrics` и `/healthz` нет авторизации, поэтому публикуйте их только на loopback или внутреннем адресе. Healthcheck образа опрашивает `/healthz`.
 
 Быстрая проверка без шлюза: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970=Valheim games-notify:0.2.4 steam send-test`.
 
@@ -591,10 +643,10 @@ Content-Type: application/json
 ```
 
 - `level`: `info` для сводок, `warn` для срочных алертов twitch; `silent` соответствует `disable_notification` в Telegram.
-- `dedup` / `dedup_ttl` (необязательные) — ключ идемпотентности: повтор с тем же ключом в пределах TTL шлюз должен пропустить.
-- Ответ: `200`/`202` — принято; `400`/`413` — отвергнуто (часть выбрасывается); любой другой код или сетевая ошибка — повтор при следующей сводке.
+- `dedup` / `dedup_ttl` (необязательные) защищают от повторов: сообщение с тем же ключом в пределах TTL шлюз должен пропустить.
+- Ответ: `200`/`202` = принято; `400`/`413` = отвергнуто (часть выбрасывается); любой другой код или сетевая ошибка = повтор при следующей сводке.
 
-Подойдёт любой совместимый адрес — например, небольшой адаптер, который пересылает `text` в Telegram Bot API `sendMessage` с `parse_mode=HTML`.
+Подойдёт любой совместимый адрес, например небольшой адаптер, который пересылает `text` в Telegram Bot API `sendMessage` с `parse_mode=HTML`.
 
 <a id="ru-metrics"></a>
 
@@ -613,7 +665,15 @@ Content-Type: application/json
 - `games_notify_last_digest_timestamp`, `games_notify_next_digest_timestamp`
 - `games_notify_tracked{what}`
 
-Пример настройки Prometheus — в английском разделе ([Metrics](#en-metrics)).
+Пример настройки Prometheus:
+
+```yaml
+scrape_configs:
+  - job_name: games-notify-steam
+    static_configs: [{targets: ["127.0.0.1:9893"]}]
+  - job_name: games-notify-twitch
+    static_configs: [{targets: ["127.0.0.1:9894"]}]
+```
 
 <a id="ru-dashboard"></a>
 
@@ -625,25 +685,37 @@ Content-Type: application/json
 
 <p align="center"><img src="docs/dashboard-sources.png" alt="Крупно таблица «Sources»: сколько прошло с последнего удачного опроса, длительность опроса, удачные и неудачные опросы по источникам, пороги и периоды опроса по умолчанию" width="100%"><br><sub>Крупно таблица «Sources»: все ли источники опрашиваются</sub></p>
 
+Загрузить дашборд в Grafana:
+
 ```bash
-python3 deploy/games-dashboard.py --print > games-notify.json        # только JSON (импортировать вручную)
 GRAFANA_TOKEN=... python3 deploy/games-dashboard.py \
   --grafana-url http://localhost:3000 --datasource-uid prometheus --folder Games
-GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check            # прогнать запросы панелей через Prometheus
 ```
 
-Параметры: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (вместо `$GRAFANA_TOKEN`), `--datasource-uid` (`$GRAFANA_DATASOURCE_UID`, по умолчанию `prometheus`), `--folder`, `--uid`, `--steam-job`, `--twitch-job`, `--utc-offset`. Подробнее — `--help`.
+Или записать только JSON в файл и импортировать его вручную:
+
+```bash
+python3 deploy/games-dashboard.py --print > games-notify.json
+```
+
+Прогнать запросы панелей через Prometheus:
+
+```bash
+GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check
+```
+
+Параметры: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (вместо `$GRAFANA_TOKEN`), `--datasource-uid` (`$GRAFANA_DATASOURCE_UID`, по умолчанию `prometheus`), `--folder`, `--uid`, `--steam-job`, `--twitch-job`, `--utc-offset`. Подробнее в `--help`.
 
 <a id="ru-commands"></a>
 
 ### Команды
 
 - `python -m games_notify <steam|twitch> [run|once|check-config|send-test]`
-  - `run` (по умолчанию) — основной цикл;
-  - `once` — один проход и сводка (с `DRY_RUN=1`);
-  - `check-config` — проверить настройки;
-  - `send-test` — тестовая сводка со всеми видами уведомлений, с пометкой ТЕСТ.
-- `python -m games_notify healthcheck` — healthcheck контейнера.
+  - `run` (по умолчанию): основной цикл;
+  - `once`: один проход и сводка (запускайте с `DRY_RUN=1`);
+  - `check-config`: проверить настройки;
+  - `send-test`: тестовая сводка со всеми видами уведомлений, с пометкой ТЕСТ.
+- `python -m games_notify healthcheck`: healthcheck контейнера.
 
 <p align="center"><img src="docs/chat-send-test.png" alt="Тестовая сводка send-test роли steam в Telegram: все виды уведомлений по одной игре, с пометкой ТЕСТ" width="600"><br><sub><code>steam send-test</code>: все виды уведомлений в одном сообщении</sub></p>
 
@@ -655,7 +727,7 @@ GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check            # про�
 python3 -m unittest
 ```
 
-Юнит-тестам сеть не нужна; они же гоняются при сборке образа.
+Юнит-тестам сеть не нужна; они же идут при сборке образа.
 
 <a id="ru-license"></a>
 
