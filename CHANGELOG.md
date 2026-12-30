@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `SECURITY.md`: how to report a vulnerability. README: one table of contents for both languages, like in the other repositories; documentation only.
 - README images: banner, how it works, example Steam and Twitch digests, an illustration of the Grafana dashboard (`docs/*.svg`, rendered by `tools/render-images.sh`). More visuals: a detailed architecture diagram, chat examples (a typical hour, `send-test`, an urgent Twitch alert), an animated terminal demo, container logs, a close-up of the "Sources" table and a row of badges (`docs/badges/`).
 - README: the English and Russian parts now say the same, explanations moved out of the code blocks; documentation only.
 

@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/banner.png" alt="games-notify" width="100%"></p>
 
+<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
+
 <p align="center">
   <a href="https://github.com/play4cake/games-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/games-notify?style=flat-square&amp;label=release&amp;color=7c5cff&amp;labelColor=231b4a" alt="Latest release"></a>
   <a href="https://github.com/play4cake/games-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/games-notify/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;labelColor=231b4a" alt="CI status"></a>
@@ -11,38 +13,40 @@
   <img src="docs/badges/prometheus.svg" alt="Prometheus metrics and a Grafana dashboard">
 </p>
 
-# games-notify
+<a id="contents"></a>
 
-🇬🇧 [English](#en) · 🇷🇺 [Русский](#ru)
+## 📖 Contents · Содержание
 
-<a id="en"></a>
+| 🇬🇧 English | 🇷🇺 Русский |
+| --- | --- |
+| [Roles](#en-roles) | [Роли](#ru-roles) |
+| [steam role](#en-steam) | [Роль steam](#ru-steam) |
+| [twitch role](#en-twitch) | [Роль twitch](#ru-twitch) |
+| [Twitch token](#en-twitch-token) | [Токен Twitch](#ru-twitch-token) |
+| [Behaviour](#en-behaviour) | [Поведение](#ru-behaviour) |
+| [Configuration](#en-config) | [Настройки](#ru-config) |
+| [Build](#en-build) | [Сборка](#ru-build) |
+| [Run](#en-run) | [Запуск](#ru-run) |
+| [Alert gateway contract](#en-gateway) | [Контракт шлюза алертов](#ru-gateway) |
+| [Metrics](#en-metrics) | [Метрики](#ru-metrics) |
+| [Grafana dashboard](#en-dashboard) | [Дашборд Grafana](#ru-dashboard) |
+| [Commands](#en-commands) | [Команды](#ru-commands) |
+| [Tests](#en-tests) | [Тесты](#ru-tests) |
+| [License](#en-license) | [Лицензия](#ru-license) |
 
-## 🇬🇧 English
+<a id="english"></a>
+
+# 🕹️ games-notify
 
 Game notifications for Telegram: Steam game changes (builds, patch notes, announcements, new DLC, prices and discounts) and Twitch Drops campaigns. Once an hour you get one digest grouped by game, with links. Messages are delivered through an HTTP alert gateway, so the service itself holds no Telegram bot token.
 
 <p align="center"><img src="docs/how-it-works.png" alt="How games-notify works: Steam and Twitch sources, SQLite queue, hourly digest through the alert gateway to Telegram, metrics to Prometheus and Grafana" width="90%"></p>
 
-- [Roles](#en-roles)
-- [steam role](#en-steam)
-- [twitch role](#en-twitch)
-- [Twitch token](#en-twitch-token)
-- [Behaviour](#en-behaviour)
-- [Configuration](#en-config)
-- [Build](#en-build)
-- [Run](#en-run)
-- [Alert gateway contract](#en-gateway)
-- [Metrics](#en-metrics)
-- [Grafana dashboard](#en-dashboard)
-- [Commands](#en-commands)
-- [Tests](#en-tests)
-- [License](#en-license)
-
 > The Telegram messages (digests and alerts) are in Russian. Code and logs are in English.
 
 <a id="en-roles"></a>
 
-### Roles
+## Roles
 
 One image, two roles; run each role in its own container.
 
@@ -55,7 +59,7 @@ One image, two roles; run each role in its own container.
 
 <a id="en-steam"></a>
 
-### steam role
+## steam role
 
 Links point to SteamDB, but SteamDB itself is never queried: it has no API and its FAQ forbids scraping. All data comes directly from Steam, no API key is needed.
 
@@ -74,7 +78,7 @@ The first pass takes 2–7 minutes (steamcmd downloads and updates itself), late
 
 <a id="en-twitch"></a>
 
-### twitch role
+## twitch role
 
 There is no official API listing Drops campaigns. The role uses the unofficial GQL API of the Twitch Android app, the same way [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) does. The container only **reads** the campaign list: it does not watch streams and does not farm anything.
 
@@ -105,7 +109,7 @@ Why the Android app client:
 
 <a id="en-twitch-token"></a>
 
-### Twitch token
+## Twitch token
 
 The token must be issued to the same client ID as `TWITCH_CLIENT_ID` (by default the public client ID of the official Twitch Android app, `kd1unb4b3q4t58fwlpcbzcbnm76a8fp`), otherwise Twitch answers 401.
 
@@ -118,7 +122,7 @@ The token must be issued to the same client ID as `TWITCH_CLIENT_ID` (by default
 
 <a id="en-behaviour"></a>
 
-### Behaviour
+## Behaviour
 
 <p align="center"><img src="docs/architecture.png" alt="Life of an event: poll a source, compare with the SQLite snapshot, queue the event, hourly digest, alert gateway, Telegram; urgent Twitch alerts bypass the digest; metrics, healthcheck, Prometheus and Grafana below" width="100%"><br><sub>Life of an event, from a poll to a Telegram message, and what is monitored</sub></p>
 
@@ -132,7 +136,7 @@ The token must be issued to the same client ID as `TWITCH_CLIENT_ID` (by default
 
 <a id="en-config"></a>
 
-### Configuration
+## Configuration
 
 All settings are environment variables. See [`steam.env.example`](steam.env.example) and [`twitch.env.example`](twitch.env.example) for commented examples.
 
@@ -182,7 +186,7 @@ All settings are environment variables. See [`steam.env.example`](steam.env.exam
 
 <a id="en-build"></a>
 
-### Build
+## Build
 
 No PyPI dependencies; unit tests run during the build.
 
@@ -214,7 +218,7 @@ gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/ga
 
 <a id="en-run"></a>
 
-### Run
+## Run
 
 Keep the gateway key in its own env file, e.g. `/opt/games-notify/env/visord.env`:
 
@@ -261,7 +265,7 @@ Quick test without a gateway: `podman run --rm -e DRY_RUN=1 -e STEAM_APPS=892970
 
 <a id="en-gateway"></a>
 
-### Alert gateway contract
+## Alert gateway contract
 
 The service sends every message as:
 
@@ -289,7 +293,7 @@ Any endpoint that implements this works, for example a small adapter that forwar
 
 <a id="en-metrics"></a>
 
-### Metrics
+## Metrics
 
 - `games_notify_poll_total{source,result}`
 - `games_notify_events_total{source}`
@@ -316,7 +320,7 @@ scrape_configs:
 
 <a id="en-dashboard"></a>
 
-### Grafana dashboard
+## Grafana dashboard
 
 `deploy/games-dashboard.py` builds the dashboard "games-notify · Steam & Twitch" and uploads it through the Grafana HTTP API (standard library only; re-running overwrites it).
 
@@ -347,7 +351,7 @@ Options: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (instead of `$GRAFANA_
 
 <a id="en-commands"></a>
 
-### Commands
+## Commands
 
 - `python -m games_notify <steam|twitch> [run|once|check-config|send-test]`
   - `run` (default): main loop;
@@ -360,7 +364,7 @@ Options: `--grafana-url` (`$GRAFANA_URL`), `--token-file` (instead of `$GRAFANA_
 
 <a id="en-tests"></a>
 
-### Tests
+## Tests
 
 ```bash
 python3 -m unittest
@@ -370,40 +374,25 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="en-license"></a>
 
-### License
+## License
 
 [MIT](LICENSE) © 2026 play4cake
 
 ---
 
-<a id="ru"></a>
+<a id="russian"></a>
 
-## 🇷🇺 Русский
+# 🕹️ games-notify
 
 Игровые уведомления в Telegram: изменения игр Steam (билды, патчноуты, анонсы, новые DLC, цены и скидки) и кампании Twitch Drops. Раз в час приходит одна сводка, сгруппированная по играм, со ссылками. Сообщения уходят через HTTP-шлюз алертов, поэтому токена Telegram-бота у самого сервиса нет.
 
 <p align="center"><img src="docs/how-it-works.png" alt="Как устроен games-notify: источники Steam и Twitch, очередь в SQLite, ежечасная сводка через шлюз алертов в Telegram, метрики в Prometheus и Grafana" width="90%"></p>
 
-- [Роли](#ru-roles)
-- [Роль steam](#ru-steam)
-- [Роль twitch](#ru-twitch)
-- [Токен Twitch](#ru-twitch-token)
-- [Поведение](#ru-behaviour)
-- [Настройки](#ru-config)
-- [Сборка](#ru-build)
-- [Запуск](#ru-run)
-- [Контракт шлюза алертов](#ru-gateway)
-- [Метрики](#ru-metrics)
-- [Дашборд Grafana](#ru-dashboard)
-- [Команды](#ru-commands)
-- [Тесты](#ru-tests)
-- [Лицензия](#ru-license)
-
 > Сообщения в Telegram (сводки и алерты) приходят на русском. Код и логи на английском.
 
 <a id="ru-roles"></a>
 
-### Роли
+## Роли
 
 Один образ, две роли; каждая роль работает в своём контейнере.
 
@@ -416,7 +405,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-steam"></a>
 
-### Роль steam
+## Роль steam
 
 На SteamDB ссылаемся, но сам сайт не опрашиваем: API у него нет, а скрапинг запрещён в его FAQ. Данные берутся у Steam напрямую, ключ API не нужен.
 
@@ -435,7 +424,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-twitch"></a>
 
-### Роль twitch
+## Роль twitch
 
 Официального API со списком кампаний Drops нет. Используется неофициальный GQL приложения Twitch для Android, как в [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner). Контейнер только **читает** список кампаний: ничего не смотрит и ничего не «фармит».
 
@@ -466,7 +455,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-twitch-token"></a>
 
-### Токен Twitch
+## Токен Twitch
 
 Токен должен быть выдан тому же client ID, что в `TWITCH_CLIENT_ID` (по умолчанию это публичный client ID официального Android-приложения Twitch, `kd1unb4b3q4t58fwlpcbzcbnm76a8fp`), иначе Twitch ответит 401.
 
@@ -479,7 +468,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-behaviour"></a>
 
-### Поведение
+## Поведение
 
 <p align="center"><img src="docs/architecture.png" alt="Жизнь события: опрос источника, сравнение со снимком в SQLite, очередь, ежечасная сводка, шлюз алертов, Telegram; срочные алерты Twitch идут мимо сводки; ниже — метрики, healthcheck, Prometheus и Grafana" width="100%"><br><sub>Жизнь события от опроса до сообщения в Telegram и что мониторится (подписи на английском)</sub></p>
 
@@ -493,7 +482,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-config"></a>
 
-### Настройки
+## Настройки
 
 Все настройки задаются переменными окружения. Примеры с комментариями: [`steam.env.example`](steam.env.example) и [`twitch.env.example`](twitch.env.example).
 
@@ -543,7 +532,7 @@ Unit tests need no network access; they also run during the image build.
 
 <a id="ru-build"></a>
 
-### Сборка
+## Сборка
 
 Зависимостей из PyPI нет; юнит-тесты идут при сборке.
 
@@ -575,7 +564,7 @@ gh attestation verify oci://ghcr.io/play4cake/games-notify:0.2.4 -R play4cake/ga
 
 <a id="ru-run"></a>
 
-### Запуск
+## Запуск
 
 Ключ шлюза удобно держать в отдельном env-файле, например `/opt/games-notify/env/visord.env`:
 
@@ -622,7 +611,7 @@ podman run -d --name games-notify-twitch \
 
 <a id="ru-gateway"></a>
 
-### Контракт шлюза алертов
+## Контракт шлюза алертов
 
 Каждое сообщение уходит так:
 
@@ -650,7 +639,7 @@ Content-Type: application/json
 
 <a id="ru-metrics"></a>
 
-### Метрики
+## Метрики
 
 - `games_notify_poll_total{source,result}`
 - `games_notify_events_total{source}`
@@ -677,7 +666,7 @@ scrape_configs:
 
 <a id="ru-dashboard"></a>
 
-### Дашборд Grafana
+## Дашборд Grafana
 
 `deploy/games-dashboard.py` собирает дашборд «games-notify · Steam & Twitch» и загружает его через HTTP API Grafana (только стандартная библиотека; повторный запуск перезаписывает).
 
@@ -708,7 +697,7 @@ GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check
 
 <a id="ru-commands"></a>
 
-### Команды
+## Команды
 
 - `python -m games_notify <steam|twitch> [run|once|check-config|send-test]`
   - `run` (по умолчанию): основной цикл;
@@ -721,7 +710,7 @@ GRAFANA_TOKEN=... python3 deploy/games-dashboard.py --check
 
 <a id="ru-tests"></a>
 
-### Тесты
+## Тесты
 
 ```bash
 python3 -m unittest
@@ -731,6 +720,6 @@ python3 -m unittest
 
 <a id="ru-license"></a>
 
-### Лицензия
+## Лицензия
 
 [MIT](LICENSE) © 2026 play4cake
