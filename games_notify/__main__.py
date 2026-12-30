@@ -1,10 +1,17 @@
-"""games-notify: python -m games_notify <role> [command]
+"""EN: games-notify: python -m games_notify <role> [command]
 
-Roles:    steam  - steamdb-updates-notify (Steam: builds, patch notes, DLC, prices, discounts);
-          twitch - twitch-drops-notify (Twitch Drops campaigns for the configured games).
-Commands: run (default) | once (one pass + digest; use with DRY_RUN=1 for testing) | check-config |
-          send-test (a test digest with every notification kind - sent through the alert gateway).
-Also:     python -m games_notify healthcheck  - for the container HEALTHCHECK (port from METRICS_PORT).
+  Roles:    steam  - steamdb-updates-notify (Steam: builds, patch notes, DLC, prices, discounts);
+            twitch - twitch-drops-notify (Twitch Drops campaigns for the configured games).
+  Commands: run (default) | once (one pass + digest; use with DRY_RUN=1 for testing) | check-config |
+            send-test (a test digest with every notification kind - sent through the alert gateway).
+  Also:     python -m games_notify healthcheck  - for the container HEALTHCHECK (port from METRICS_PORT).
+RU: games-notify: python -m games_notify <роль> [команда]
+
+  Роли:     steam  - steamdb-updates-notify (Steam: билды, патчноуты, DLC, цены, скидки);
+            twitch - twitch-drops-notify (кампании Twitch Drops по заданным играм).
+  Команды:  run (по умолчанию) | once (один проход + сводка; для проверки вместе с DRY_RUN=1) | check-config |
+            send-test (тестовая сводка со всеми видами уведомлений - уходит через шлюз алертов).
+  Ещё:      python -m games_notify healthcheck  - для HEALTHCHECK контейнера (порт из METRICS_PORT).
 """
 
 import importlib
@@ -25,13 +32,17 @@ ROLES = ("steam", "twitch")
 
 
 def next_digest_at(now, interval):
-    # Aligned to the top of the hour (interval=3600): the digest arrives at :00, not "an hour after a restart".
+    # EN: Aligned to the top of the hour (interval=3600): the digest arrives at :00, not "an hour after a restart".
+    # RU: По началу часа (interval=3600): сводка приходит в :00, а не «через час после перезапуска».
     return (int(now) // interval + 1) * interval
 
 
 def refresh_stats(st, metrics, now=None, namer=str):
-    """Events for the last 24 h / 7 d by kind and for 7 d by game - read from the database, so they survive restarts.
-    namer: grp -> game name (steam stores the appid, twitch already stores the name)."""
+    """EN: Events for the last 24 h / 7 d by kind and for 7 d by game - read from the database, so they survive restarts.
+      namer: grp -> game name (steam stores the appid, twitch already stores the name).
+    RU: События за последние 24 ч / 7 дн по видам и за 7 дн по играм - читаются из базы, поэтому переживают перезапуск.
+      namer: grp -> название игры (steam хранит appid, twitch - уже название).
+    """
     now = now or time.time()
     week = st.stats(now - 7 * 86400)
     day = st.stats(now - 86400)
@@ -55,7 +66,9 @@ def poll(role, cfg, st, metrics, log, name, fn):
     log.info("%s: polling", name)
     try:
         n = fn(cfg, st)
-    except Interrupted as e:  # the container is stopping in the middle of a poll - not a source error
+    except Interrupted as e:
+        # EN: the container is stopping in the middle of a poll - not a source error
+        # RU: контейнер останавливается посреди опроса - это не ошибка источника
         log.info("%s: poll interrupted: %s", name, e)
         return
     except Exception as e:  # noqa: BLE001 - a failing source must not break the main loop
@@ -77,7 +90,9 @@ def run(role, cfg, once=False):
     st = Store(os.path.join(cfg.data_dir, "state.sqlite3"))
     metrics = m.Metrics()
     metrics.set("games_notify_info", 1, {"version": __version__, "role": cfg.ROLE})
-    namer = getattr(cfg, "name", str)  # SteamConfig.name(appid); for twitch grp is already the game name
+    # EN: SteamConfig.name(appid); for twitch grp is already the game name
+    # RU: SteamConfig.name(appid); у twitch grp - уже название игры
+    namer = getattr(cfg, "name", str)
     for what, n in role.tracked(cfg).items():
         metrics.set("games_notify_tracked", n, {"what": what})
     refresh_stats(st, metrics, namer=namer)
@@ -86,7 +101,7 @@ def run(role, cfg, once=False):
     log.info("v%s, role %s: %s%s", __version__, cfg.ROLE, role.describe(cfg), ", DRY_RUN" if cfg.dry_run else "")
 
     stop = {"flag": False}
-    on_stop = getattr(role, "on_stop", None)  # steam: interrupt a running steamcmd
+    on_stop = getattr(role, "on_stop", None)  # steam: interrupt a running steamcmd · steam: прервать идущий steamcmd
 
     def _stop(*_):
         stop["flag"] = True
@@ -122,7 +137,9 @@ def run(role, cfg, once=False):
             refresh_stats(st, metrics, namer=namer)
         if once:
             return 0
-        for _ in range(5):  # sleep in short steps - quick exit on SIGTERM
+        # EN: sleep in short steps - quick exit on SIGTERM
+        # RU: спим короткими шагами - быстрый выход по SIGTERM
+        for _ in range(5):
             if stop["flag"]:
                 break
             time.sleep(1)
@@ -131,8 +148,11 @@ def run(role, cfg, once=False):
 
 
 def send_test(role, cfg):
-    """Test digest: every notification kind of the role, marked as a test, sent through the alert gateway
-    (with DRY_RUN=1 - only to the log). The Telegram text itself is Russian, like the regular digest."""
+    """EN: Test digest: every notification kind of the role, marked as a test, sent through the alert gateway
+      (with DRY_RUN=1 - only to the log). The Telegram text itself is Russian, like the regular digest.
+    RU: Тестовая сводка: все виды уведомлений роли, с пометкой «тест», отправка через шлюз алертов
+      (с DRY_RUN=1 - только в лог). Сам текст в Telegram на русском, как у обычной сводки.
+    """
     log = logging.getLogger(cfg.SERVICE)
     header = "🧪 <b>ТЕСТ</b> · " + role.header(cfg, time.time())
     parts = visord.split(header, role.build_blocks(cfg, role.sample_events(cfg)))
@@ -146,6 +166,11 @@ def send_test(role, cfg):
     return rc
 
 
+def usage():
+    lang = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    return __doc__[4:].split("\nRU: ")[lang.startswith("ru")]
+
+
 def main(argv):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     args = argv[1:]
@@ -157,12 +182,14 @@ def main(argv):
         except Exception:  # noqa: BLE001
             return 1
     if not args or args[0] not in ROLES:
-        print(__doc__)
+        print(usage())
         return 2
     role = importlib.import_module("games_notify.%s.role" % args[0])
     cmd = args[1] if len(args) > 1 else "run"
     if cmd == "send-test":
-        os.environ.setdefault("TWITCH_TOKEN", "send-test")  # rendering the test digest needs no Twitch token
+        # EN: rendering the test digest needs no Twitch token
+        # RU: для вида тестовой сводки токен Twitch не нужен
+        os.environ.setdefault("TWITCH_TOKEN", "send-test")
     try:
         cfg = role.Config()
     except ConfigError as e:
@@ -175,7 +202,7 @@ def main(argv):
         return run(role, cfg, once=(cmd == "once"))
     if cmd == "send-test":
         return send_test(role, cfg)
-    print(__doc__)
+    print(usage())
     return 2
 
 

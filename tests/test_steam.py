@@ -1,4 +1,6 @@
-"""steam role, no network: VDF, settings and groups, price events, digest, cleanup regression."""
+"""EN: steam role, no network: VDF, settings and groups, price events, digest, cleanup regression.
+RU: Роль steam, без сети: VDF, настройки и группы, события цен, сводка, проверка старой ошибки cleanup.
+"""
 
 import os
 import tempfile
@@ -117,7 +119,8 @@ class EventsTest(EnvCase):
         self.assertEqual(sources._price_events(self.cfg, self.st, 252490, self.p(1000, 1000, 0), self.p(1000, 500, 50)), 0)
         self.assertEqual(sources._price_events(self.cfg, self.st, 252490, self.p(1000, 500, 50), self.p(1000, 1000, 0)), 1)
         self.assertEqual([e["kind"] for e in self.st.pending()], ["discount", "discount_end"])
-        # currency change (region switched) - no event
+        # EN: currency change (region switched) - no event
+        # RU: смена валюты (сменили регион) - события нет
         self.assertEqual(sources._price_events(self.cfg, self.st, 252490, self.p(1000, 1000, 0, "RUB"),
                                                self.p(900, 450, 50)), 0)
 
@@ -140,13 +143,15 @@ class EventsTest(EnvCase):
             self.assertLessEqual(len(text), visord.PART_LIMIT)
 
     def test_cleanup_keeps_old_seen(self):
-        # regression: a half-year-old post must not become "new" after cleanup
+        # EN: regression: a half-year-old post must not become "new" after cleanup
+        # RU: проверка старой ошибки: пост полугодовой давности не должен стать «новым» после cleanup
         self.st.mark_seen("news:g1", 892970, 1.0)
         self.st.cleanup()
         self.assertTrue(self.st.was_seen("news:g1"))
 
     def test_dashboard_metrics(self):
-        # events per window by kind and by game (name from the config); vanished labels do not keep stale values
+        # EN: events per window by kind and by game (name from the config); vanished labels do not keep stale values
+        # RU: события за период по видам и по играм (название из настроек); исчезнувшие метки не держат старые значения
         from games_notify.__main__ import refresh_stats
         from games_notify.common.metrics import Metrics
         from games_notify.steam import role
@@ -167,7 +172,9 @@ class EventsTest(EnvCase):
 
 
 class SteamcmdStopTest(unittest.TestCase):
-    """Stopping reaches steamcmd (sh wrapper + child, like steamcmd.sh); a broken install is repaired."""
+    """EN: Stopping reaches steamcmd (sh wrapper + child, like steamcmd.sh); a broken install is repaired.
+    RU: Остановка доходит до steamcmd (обёртка sh + потомок, как steamcmd.sh); сломанная установка чинится.
+    """
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -175,7 +182,8 @@ class SteamcmdStopTest(unittest.TestCase):
         os.makedirs(os.path.join(self.dir, "linux32"))
         self.pidfile = os.path.join(self.tmp.name, "child.pid")
         sources._proc.update(p=None, stopping=False)
-        # HOME is replaced: _run_steamcmd removes $HOME/Steam/appcache/appinfo.vdf - keep the real one intact
+        # EN: HOME is replaced: _run_steamcmd removes $HOME/Steam/appcache/appinfo.vdf - keep the real one intact
+        # RU: HOME подменён: _run_steamcmd удаляет $HOME/Steam/appcache/appinfo.vdf - настоящий остаётся цел
         self.env = mock.patch.dict(os.environ, {"HOME": self.tmp.name, "PIDFILE": self.pidfile})
         self.env.start()
 
@@ -200,7 +208,8 @@ class SteamcmdStopTest(unittest.TestCase):
             os.kill(pid, 0)
         except ProcessLookupError:
             return False
-        # a zombie that has not been reaped yet counts as dead
+        # EN: a zombie that has not been reaped yet counts as dead
+        # RU: зомби, которого ещё не подобрали, считается мёртвым
         try:
             with open("/proc/%d/stat" % pid) as f:
                 return f.read().split()[2] != "Z"
@@ -232,7 +241,9 @@ class SteamcmdStopTest(unittest.TestCase):
         t0 = time.monotonic()
         with self.assertRaises(Interrupted):
             sources._run_steamcmd(cfg, [730])
-        self.assertGreaterEqual(time.monotonic() - t0, 1.5)  # 0.7 s before the signal + 1 s grace
+        # EN: 0.7 s before the signal + 1 s grace
+        # RU: 0.7 с до сигнала + 1 с ожидания
+        self.assertGreaterEqual(time.monotonic() - t0, 1.5)
         self.assertLess(time.monotonic() - t0, 6)
         self.assertTrue(self.wait_dead(), "a child ignoring SIGTERM was not SIGKILLed")
 
@@ -261,7 +272,9 @@ class SteamcmdStopTest(unittest.TestCase):
             with open(os.path.join(seed, rel), "w") as f:
                 f.write(body)
         cfg = self.fake()
-        open(os.path.join(self.dir, "linux32", "steamcmd"), "w").close()  # empty binary, as after a SIGKILL
+        # EN: empty binary, as after a SIGKILL
+        # RU: пустой бинарник, как после SIGKILL
+        open(os.path.join(self.dir, "linux32", "steamcmd"), "w").close()
         with mock.patch.object(sources, "SEED_DIR", seed):
             sources._ensure_steamcmd(cfg)
         self.assertGreater(os.path.getsize(os.path.join(self.dir, "linux32", "steamcmd")), 0)

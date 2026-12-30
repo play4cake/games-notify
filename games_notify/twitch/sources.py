@@ -1,12 +1,21 @@
-"""twitch role: polling Drops campaigns and creating events for the hourly digest.
+"""EN: twitch role: polling Drops campaigns and creating events for the hourly digest.
 
-Events (group = game):
-  new    - a new campaign for a configured game (announced or already running): dates, rewards, account linking;
-  start  - an announced campaign has started;
-  ending - less than TWITCH_ENDING_SOON (one day) left until the campaign ends.
-Campaign state is kept in SQLite (twitch:camp:<id>); the first run is the baseline
-(with TWITCH_ANNOUNCE_EXISTING=1 running campaigns are sent in one digest).
-Event titles are Russian HTML for Telegram.
+  Events (group = game):
+    new    - a new campaign for a configured game (announced or already running): dates, rewards, account linking;
+    start  - an announced campaign has started;
+    ending - less than TWITCH_ENDING_SOON (one day) left until the campaign ends.
+  Campaign state is kept in SQLite (twitch:camp:<id>); the first run is the baseline
+  (with TWITCH_ANNOUNCE_EXISTING=1 running campaigns are sent in one digest).
+  Event titles are Russian HTML for Telegram.
+RU: Роль twitch: опрос кампаний Drops и создание событий для ежечасной сводки.
+
+  События (группа = игра):
+    new    - новая кампания по заданной игре (анонс или уже идёт): даты, награды, привязка аккаунта;
+    start  - анонсированная кампания началась;
+    ending - до конца кампании осталось меньше TWITCH_ENDING_SOON (сутки).
+  Состояние кампаний хранится в SQLite (twitch:camp:<id>); первый запуск - базовая линия
+  (с TWITCH_ANNOUNCE_EXISTING=1 уже идущие кампании приходят одной сводкой).
+  Заголовки событий - HTML на русском для Telegram.
 """
 
 import html
@@ -43,7 +52,9 @@ def _client(cfg, st):
 
 
 def _user_id(cfg, st, client):
-    """user_id from validate; also checks once a day that the token is still valid (otherwise TwitchError auth)."""
+    """EN: user_id from validate; also checks once a day that the token is still valid (otherwise TwitchError auth).
+    RU: user_id из validate; заодно раз в сутки проверяет, что токен ещё действует (иначе TwitchError auth).
+    """
     info = st.get("twitch:user") or {}
     if not info.get("user_id") or time.time() - info.get("checked", 0) > cfg.validate_interval:
         v = client.validate()
@@ -92,7 +103,8 @@ def poll_campaigns(cfg, st):
     user_id = _user_id(cfg, st, client)
     camps = [c for c in client.campaigns() if c.get("id") and c.get("status") in LIVE]
 
-    # Which games have Drops at all: logged when it changes - handy for checking TWITCH_GAMES names.
+    # EN: Which games have Drops at all: logged when it changes - handy for checking TWITCH_GAMES names.
+    # RU: Для каких игр вообще есть Drops: в лог при изменении - удобно сверять названия в TWITCH_GAMES.
     games = sorted({(c.get("game") or {}).get("displayName") or "?" for c in camps})
     if games != (st.get("twitch:games_seen") or []):
         st.put("twitch:games_seen", games)

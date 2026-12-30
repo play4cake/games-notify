@@ -1,7 +1,11 @@
-"""Twitch GQL client (unofficial API of the website/apps) - read-only access to the Drops campaign list.
+"""EN: Twitch GQL client (unofficial API of the website/apps) - read-only access to the Drops campaign list.
 
-Headers mimic TwitchDropsMiner for ANDROID_APP: Client-Id, OAuth token, app User-Agent, Client-Session-Id,
-X-Device-Id (persistent, stored in SQLite). Nothing is watched or farmed - read only.
+  Headers mimic TwitchDropsMiner for ANDROID_APP: Client-Id, OAuth token, app User-Agent, Client-Session-Id,
+  X-Device-Id (persistent, stored in SQLite). Nothing is watched or farmed - read only.
+RU: Клиент Twitch GQL (неофициальное API сайта и приложений) - доступ к списку кампаний Drops только на чтение.
+
+  Заголовки как у TwitchDropsMiner для ANDROID_APP: Client-Id, токен OAuth, User-Agent приложения, Client-Session-Id,
+  X-Device-Id (постоянный, хранится в SQLite). Ничего не просматривается и не фармится - только чтение.
 """
 
 import json
@@ -16,8 +20,11 @@ VALIDATE_URL = "https://id.twitch.tv/oauth2/validate"
 
 
 class TwitchError(Exception):
-    """code: auth (token expired / issued to another client_id) | hash (query hash changed)
-    | integrity (browser verification required) | gql (other GQL error) | http (network / 5xx)."""
+    """EN: code: auth (token expired / issued to another client_id) | hash (query hash changed)
+      | integrity (browser verification required) | gql (other GQL error) | http (network / 5xx).
+    RU: code: auth (токен истёк / выдан другому client_id) | hash (сменился хэш запроса)
+          | integrity (нужна проверка браузера) | gql (другая ошибка GQL) | http (сеть / 5xx).
+    """
 
     def __init__(self, code, msg):
         super().__init__("%s: %s" % (code, msg))
@@ -54,7 +61,9 @@ class Client:
             raise TwitchError("http", str(e))
 
     def validate(self):
-        """-> {"login", "user_id", "client_id", "expires_in"}. A token of another client_id is also an auth error."""
+        """EN: -> {"login", "user_id", "client_id", "expires_in"}. A token of another client_id is also an auth error.
+        RU: -> {"login", "user_id", "client_id", "expires_in"}. Токен другого client_id - тоже ошибка auth.
+        """
         d = self._request(VALIDATE_URL, headers={"Authorization": "OAuth " + self.cfg.token, "User-Agent": self.cfg.user_agent})
         if d.get("client_id") and d["client_id"] != self.cfg.client_id:
             raise TwitchError("auth", "token was issued to client_id %s, but TWITCH_CLIENT_ID differs" % d["client_id"])
@@ -82,7 +91,8 @@ class Client:
             raise TwitchError("auth", "currentUser = null (token not accepted)")
         camps = cu.get("dropCampaigns")
         if camps is None:
-            # This is what the TV client gets: the Drops list is closed to it. Not expected for the Android client.
+            # EN: This is what the TV client gets: the Drops list is closed to it. Not expected for the Android client.
+            # RU: Это получает ТВ-клиент: список Drops для него закрыт. Для клиента Android такого не ждём.
             raise TwitchError("gql", "dropCampaigns = null (Twitch does not serve Drops to this client_id)")
         return camps
 

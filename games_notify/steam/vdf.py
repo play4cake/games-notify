@@ -1,11 +1,19 @@
-"""Parser for text VDF (KeyValues) from the output of `steamcmd +app_info_print <appid>`.
+"""EN: Parser for text VDF (KeyValues) from the output of `steamcmd +app_info_print <appid>`.
 
-steamcmd output is noise lines mixed with blocks like:
-    "730"
-    {
-        "common" { "name" "Counter-Strike 2" ... }
-        "depots" { "branches" { "public" { "buildid" "123" "timeupdated" "1766..." } } }
-    }
+  steamcmd output is noise lines mixed with blocks like:
+      "730"
+      {
+          "common" { "name" "Counter-Strike 2" ... }
+          "depots" { "branches" { "public" { "buildid" "123" "timeupdated" "1766..." } } }
+      }
+RU: Разбор текстового VDF (KeyValues) из вывода `steamcmd +app_info_print <appid>`.
+
+  Вывод steamcmd - посторонние строки вперемешку с блоками вида:
+      "730"
+      {
+          "common" { "name" "Counter-Strike 2" ... }
+          "depots" { "branches" { "public" { "buildid" "123" "timeupdated" "1766..." } } }
+      }
 """
 
 import re
@@ -18,7 +26,9 @@ def _unescape(s):
 
 
 def parse_object(text, brace_pos):
-    """Parse the object starting with '{' at brace_pos. Returns a dict."""
+    """EN: Parse the object starting with '{' at brace_pos. Returns a dict.
+    RU: Разобрать объект, начинающийся с '{' в позиции brace_pos. Возвращает dict.
+    """
     root = {}
     stack = [root]
     key = None
@@ -39,11 +49,13 @@ def parse_object(text, brace_pos):
         else:
             stack[-1][key] = _unescape(s)
             key = None
-    return root  # truncated output: return what was parsed
+    return root  # truncated output: return what was parsed · оборванный вывод: возвращаем то, что разобрали
 
 
 def app_blocks(text, appids):
-    """-> {appid: dict} for the appids whose block was found in the output (the last one if repeated)."""
+    """EN: -> {appid: dict} for the appids whose block was found in the output (the last one if repeated).
+    RU: -> {appid: dict} для тех appid, чей блок нашёлся в выводе (последний, если повторяется).
+    """
     out = {}
     for appid in appids:
         found = None
@@ -55,7 +67,9 @@ def app_blocks(text, appids):
 
 
 def branches(block, wanted):
-    """-> {branch: {"buildid": str, "timeupdated": int}} for branches from wanted that have no password."""
+    """EN: -> {branch: {"buildid": str, "timeupdated": int}} for branches from wanted that have no password.
+    RU: -> {ветка: {"buildid": str, "timeupdated": int}} для веток из wanted, у которых нет пароля.
+    """
     br = (block.get("depots") or {}).get("branches") or {}
     out = {}
     for name in wanted:

@@ -1,4 +1,6 @@
-"""HTTP without third-party libraries: GET JSON with retries on 429/5xx, POST JSON (shared by the steam and twitch roles)."""
+"""EN: HTTP without third-party libraries: GET JSON with retries on 429/5xx, POST JSON (shared by the steam and twitch roles).
+RU: HTTP без сторонних библиотек: GET JSON с повторами при 429/5xx, POST JSON (общий для ролей steam и twitch).
+"""
 
 import json
 import urllib.error
@@ -6,7 +8,7 @@ import urllib.request
 
 from . import stopping
 
-UA = "games-notify/0.2 (+self-hosted)"  # no personal data in the User-Agent
+UA = "games-notify/0.2 (+self-hosted)"  # no personal data in the User-Agent · в User-Agent нет личных данных
 
 
 class HttpError(Exception):
@@ -23,7 +25,8 @@ def get_json(url, timeout=30, tries=3):
             with stopping.interruptible(), urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            # 429 from the Steam store is common (limit ~200 requests per 5 min): wait and retry.
+            # EN: 429 from the Steam store is common (limit ~200 requests per 5 min): wait and retry.
+            # RU: 429 от магазина Steam - частый случай (лимит ~200 запросов за 5 мин): ждём и повторяем.
             if e.code in (429, 500, 502, 503, 504) and attempt < tries:
                 stopping.sleep(delay)
                 delay *= 4
@@ -38,7 +41,9 @@ def get_json(url, timeout=30, tries=3):
 
 
 def post_json(url, body, headers=None, timeout=15):
-    """-> (status code, parsed JSON or {}). Network error -> (0, {})."""
+    """EN: -> (status code, parsed JSON or {}). Network error -> (0, {}).
+    RU: -> (код ответа, разобранный JSON или {}). Ошибка сети -> (0, {}).
+    """
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     h = {"User-Agent": UA, "Content-Type": "application/json"}
     h.update(headers or {})

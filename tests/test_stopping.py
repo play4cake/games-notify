@@ -1,4 +1,6 @@
-"""The stop signal interrupts polls: on a request without a response, on a pause, on a pause before a retry."""
+"""EN: The stop signal interrupts polls: on a request without a response, on a pause, on a pause before a retry.
+RU: Сигнал остановки прерывает опросы: на запросе без ответа, на паузе, на паузе перед повтором.
+"""
 
 import os
 import signal
@@ -23,7 +25,9 @@ class StoppingTest(unittest.TestCase):
         stopping.reset()
         self.tmp = tempfile.TemporaryDirectory()
         self.st = Store(os.path.join(self.tmp.name, "s.sqlite3"))
-        self.srv = socket.create_server(("127.0.0.1", 0))  # accepts and never answers
+        # EN: accepts and never answers
+        # RU: принимает соединение и не отвечает
+        self.srv = socket.create_server(("127.0.0.1", 0))
         self.url = "http://127.0.0.1:%d/" % self.srv.getsockname()[1]
         self.cfg = types.SimpleNamespace(
             kind_apps={k: [1, 2, 3] for k in ("NEWS", "PRICES", "DLC")}, apps={}, steam_cc="us", steam_lang="english",
@@ -71,7 +75,7 @@ class StoppingTest(unittest.TestCase):
         self.interrupted(lambda: client._request(self.url))
 
     def test_poll_not_error_and_stops_before_next_request(self):
-        stopping.request()  # does not raise outside interruptible()
+        stopping.request()  # does not raise outside interruptible() · вне interruptible() не бросает исключение
         metrics, log = Metrics(), mock.Mock()
         with mock.patch("urllib.request.urlopen") as u:
             poll(role, self.cfg, self.st, metrics, log, "NEWS", sources.poll_news)

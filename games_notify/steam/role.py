@@ -1,4 +1,6 @@
-"""steam role for the shared main loop (__main__.py)."""
+"""EN: steam role for the shared main loop (__main__.py).
+RU: Роль steam для общего главного цикла (__main__.py).
+"""
 
 from .config import SteamConfig as Config  # noqa: F401
 from .render import build_blocks, header  # noqa: F401
@@ -11,7 +13,9 @@ def pollers(cfg):
 
 
 def handle_error(cfg, st, source, exc, metrics, log):
-    """steam has no urgent alerts: a source failure is only logged and counted (the next poll retries)."""
+    """EN: steam has no urgent alerts: a source failure is only logged and counted (the next poll retries).
+    RU: Срочных алертов у steam нет: сбой источника только пишется в лог и считается (следующий опрос повторит).
+    """
     return False
 
 
@@ -21,7 +25,9 @@ def describe(cfg):
 
 
 def tracked(cfg):
-    """Coverage for the games_notify_tracked metric (games in total and per enabled kind)."""
+    """EN: Coverage for the games_notify_tracked metric (games in total and per enabled kind).
+    RU: Охват для метрики games_notify_tracked (игр всего и по каждому включённому виду).
+    """
     out = {"apps": len(cfg.apps)}
     for k in cfg.enabled():
         out[k.lower()] = len(cfg.kind_apps[k])
@@ -29,8 +35,11 @@ def tracked(cfg):
 
 
 def sample_events(cfg):
-    """send-test: one notification of each kind (using Valheim as an example) to preview the formatting in the chat.
-    The titles are Russian, like real events."""
+    """EN: send-test: one notification of each kind (using Valheim as an example) to preview the formatting in the chat.
+      The titles are Russian, like real events.
+    RU: send-test: по одному уведомлению каждого вида (на примере Valheim), чтобы увидеть оформление в чате.
+      Заголовки на русском, как у настоящих событий.
+    """
     u = "https://store.steampowered.com/news/app/892970"
     rows = [
         ("build", "ветка public: билд 20871234 → 20900000", ""),
